@@ -98,7 +98,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <button class="bt" onclick="ir('t1')">Atravessar o portal</button>
 <button class="bt" id="cont" style="display:none" onclick="continuar()">Continuar minha obra</button>
 <p><button class="bt2" id="abrirprof" onclick="abrirPainel()">Painel do professor</button></p>
-<p><small>Imagens criadas no Google Flow · Música “Brisa das Letras” (IA). Áudios: Pixabay e Mixkit</small></p>
+<p><small>Criador: Prof. Carlos Tavares</small></p>
 </section>
 
 <section class="tela" id="t1">
@@ -602,7 +602,7 @@ function camera3(dt){const alvo=J.y+1.6;
  degrau=alvo;BAL=Math.max(0,BAL-dt*3.2);return OLHO-Math.sin(BAL*Math.PI)*.11}
 function controles(){const cv=$('cv');let p=null;
  cv.addEventListener('pointerdown',e=>{OLHAR=null;p={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
- cv.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.m=Math.max(p.m,Math.hypot(e.clientX-p.x0,e.clientY-p.y0));ultArrasto=performance.now()/1000;J.yaw+=dx*.0048;J.pit=Math.max(-1.35,Math.min(1.35,J.pit+dy*.004))});
+ cv.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.m=Math.max(p.m,Math.hypot(e.clientX-p.x0,e.clientY-p.y0));ultArrasto=performance.now()/1000;/* com mouse, o olhar vai para o lado em que se arrasta; no toque, a imagem acompanha o dedo */const s=e.pointerType==='mouse'?-1:1;J.yaw+=s*dx*.0048;J.pit=Math.max(-1.35,Math.min(1.35,J.pit+s*dy*.004))});
  cv.addEventListener('pointerup',e=>{if(!p||e.pointerId!==p.id)return;if(p.m<9)clicar(e.clientX,e.clientY);p=null});
  cv.addEventListener('pointercancel',()=>p=null);
  addEventListener('keydown',e=>{if(!ativo||$('veu').classList.contains('on'))return;tecla[e.code]=true;if(e.code==='Space'){e.preventDefault();if(!e.repeat){const a=performance.now();if(a-ultEspaco<320){ultEspaco=0;voar(!VOO)}else{ultEspaco=a;pular()}}}if(e.code==='KeyE'||e.code==='Enter'){clicar(innerWidth/2,innerHeight/2);e.preventDefault()}if(e.code.startsWith('Arrow'))e.preventDefault()});

@@ -8,7 +8,7 @@ Jogo escolar em primeira pessoa. O aluno anda por uma cidade em ruínas, clica n
 - Castelo pronto: três andares com moradores (clique neles) e passeio de carruagem.
 - Celular: botões na tela para andar, arraste para olhar.
 
-Autor: Prof. Carlos Tavares. Imagens criadas no Google Flow. Áudios: Pixabay e Mixkit. Música “Brisa das Letras” gerada por IA. Motor 3D: three.js (licença MIT).
+Criador: Prof. Carlos Tavares.
 As questões são originais, no estilo SPAECE; não são itens oficiais.
 
 ## Painel do professor
