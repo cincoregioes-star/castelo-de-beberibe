@@ -5,9 +5,10 @@ Jogo escolar em primeira pessoa. O aluno anda por uma cidade em ruínas, clica n
 **Jogar:** https://cincoregioes-star.github.io/castelo-de-beberibe/
 
 - Computador: W A S D ou setas para andar, arrastar o mouse para olhar, clique no bloco ?, espaço para pular.
+- Castelo pronto: três andares com moradores (clique neles) e passeio de carruagem.
 - Celular: botões na tela para andar, arraste para olhar.
 
-Autor: Prof. Carlos Tavares. Imagens criadas no Google Flow. Áudios: Pixabay e Mixkit. Motor 3D: three.js (licença MIT).
+Autor: Prof. Carlos Tavares. Imagens criadas no Google Flow. Áudios: Pixabay e Mixkit. Música “Brisa das Letras” gerada por IA. Motor 3D: three.js (licença MIT).
 As questões são originais, no estilo SPAECE; não são itens oficiais.
 
 ## Painel do professor
