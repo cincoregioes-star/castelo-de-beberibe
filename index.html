@@ -34,7 +34,7 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd1ff,#ffd35a);transition:width .8s}
 #mira{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0008;pointer-events:none}
 #guia{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;font-weight:800;pointer-events:none;white-space:nowrap}
-#seta{font-size:30px;color:#ffd35a;display:inline-block;line-height:1}
+#seta{width:56px;height:56px;flex:none;filter:drop-shadow(0 2px 3px #000a)}#guia .caixa{text-align:center;white-space:normal;max-width:70vw}#guia small{display:block;color:#ffd35a;font-weight:700}
 #aviso{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(92%,560px);width:max-content;text-align:center;font-weight:700;color:#ffe9a8;pointer-events:none;font-size:14px}
 #clarao{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff8d0 0,#ffd35a88 40%,transparent 75%)}
 #clarao.on{animation:clarao .7s ease-out}@keyframes clarao{0%{opacity:0}15%{opacity:.45}100%{opacity:0}}
@@ -121,7 +121,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" id="voar">Voar</button> <button class="bt2" id="coche" style="display:none">Carruagem</button> <button class="bt2" id="passeio" style="display:none">Passeio</button> <button class="bt2" onclick="sair()">Início</button></div>
 </div>
 <div id="painel" class="caixa"><button class="bt2" id="menos" aria-label="Abaixar">−</button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><button class="bt2" id="mais" aria-label="Aumentar">+</button><b id="volnum"></b><button class="bt2" id="mudo">Desligar som</button></div>
-<div id="guia"><span id="seta">▲</span><span class="caixa" id="dist"></span></div>
+<div id="guia"><img id="seta" data-img="seta.webp" alt=""><span class="caixa" id="dist"></span></div>
 <div id="aviso" class="caixa"></div>
 <img id="boleia" data-img="boleia.webp" alt="">
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
@@ -137,7 +137,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 const URLI=n=>window.DADOS?DADOS[n]:'img/'+n;
 document.querySelectorAll('[data-img]').forEach(e=>e.src=URLI(e.dataset.img));
 const FASES=[
-{n:"Limpeza e terreno",pecas:["Entulho retirado","Lama removida","Ruas desobstruídas","Terreno nivelado","Canteiro preparado"]},
+{n:"Limpeza e terreno",pecas:["Entrada da cidade","Lama removida","Calçadas da avenida","Terreno nivelado","Jardins da avenida"]},
 {n:"Água, esgoto e drenagem",pecas:["Galeria de drenagem","Tubulação de água","Rede de esgoto","Estação de tratamento","Dutos de energia"]},
 {n:"Energia subterrânea e ruas",pecas:["Fios enterrados","Asfalto","Calçada acessível","Ciclovia","Faixa de pedestre"]},
 {n:"Casas",pecas:["Fundação","Paredes","Portas","Janelas","Telhados"]},
@@ -280,6 +280,15 @@ function construirMundo(){
  [[-9,3,6],[8,2,7],[27,-6,6],[30,-40,8],[-33,-4,7],[-31,-44,6],[22,-58,6],[-23,-60,7],[31,4,5]].forEach(a=>coqueiro(fixo,...a));
 
  /* --- FASE 1: limpeza --- */
+ /* 1ª obra: praça de entrada com postes, coqueiros, canteiros floridos e bancos */
+ {const E=SEC[0].v;for(const x of[-8.4,8]){for(const z of[-3,-9,-15]){for(let y=0;y<4;y++)caixa(E,'metal',x,y,z,.3,1,.3);caixa(E,'luz',x-.18,4,z-.18,.66,.6,.66)}
+  for(const z of[-6,-12]){caixa(E,'pedra',x-.6,0,z-.8,1.6,.6,1.6);caixa(E,'folhas',x-.45,.6,z-.65,1.3,.6,1.3,{solid:false});for(const[a,b,c]of[[-.3,-.4,'rosa'],[.2,.1,'amarela'],[-.1,.3,'bandeira']])caixa(E,c,x+a,1.2,z+b,.3,.3,.3,{solid:false})}
+  coqueiro(E,x<0?-10.6:10,-5,5);coqueiro(E,x<0?-10.6:10,-13,6);
+  caixa(E,'madeira',x<0?x+.9:x-1.3,.5,-10.2,.8,.2,2.2);caixa(E,'metal',x<0?x+1:x-1.2,0,-10,.6,.5,.2);caixa(E,'metal',x<0?x+1:x-1.2,0,-8.4,.6,.5,.2)}
+  /* faixa de boas-vindas */
+  for(const x of[-8.4,8.1])for(let y=4;y<7;y++)caixa(E,'metal',x,y,-3,.3,1,.3);caixa(E,'bandeira',-8.1,6,-2.9,16.2,.9,.1,{solid:false});for(let x=-7;x<8;x+=2)caixa(E,'amarela',x,6.25,-2.78,.6,.4,.05,{solid:false})}
+ /* 3ª obra: calçadas dos dois lados da avenida */
+ piso(SEC[2].v,'calcada',-7,-4.4,-66,-18,.07,.1,2);piso(SEC[2].v,'calcada',4.4,7,-66,-18,.07,.1,2);for(let z=-64;z<-20;z+=8)for(const x of[-6,5.4]){caixa(SEC[2].v,'madeira',x,.17,z,.3,.9,.3,{solid:false});caixa(SEC[2].v,'amarela',x-.2,1.05,z-.2,.7,.4,.7,{solid:false})}
  piso(SEC[1].v,'areia',-9,9,-42,0,0,.06,3);
  piso(SEC[3].v,'areia',-33,-9,-42,0,0,.05,4);piso(SEC[3].v,'areia',9,33,-42,0,0,.05,4);piso(SEC[3].v,'areia',-33,33,-68,-42,0,.05,4);
  piso(SEC[4].v,'grama',-7,-5,-34,-4,.07,.14,1);piso(SEC[4].v,'grama',5,7,-34,-4,.07,.14,1);
@@ -512,7 +521,7 @@ function montar(i,anim){const s=SEC[i],sai=[...s.sai,...(s.monte||[])];
  if(!anim){sai.forEach(desligar);s.v.forEach(ligar);if(placa)placa.visible=true;return 0}
  const t=performance.now()/1000,q=s.q,o=[q.x,q.y+1.2,q.z];
  sai.forEach((v,k)=>{if(!v.on)return;desligar(v);ANIM.push({v,sai:true,t0:t+(k%40)*.012,dur:1.3,de:[v.x,v.y,v.z],para:[v.x+(Math.random()-.5)*5,v.y+6+Math.random()*4,v.z+(Math.random()-.5)*5]})});
- const n=s.v.length,esp=Math.min(.45,n*.006),m=k=>s.v.reduce((a,v)=>a+v[k],0)/n,c=[m('x'),m('y')+.6,m('z')];
+ const n=s.v.length,esp=Math.min(.45,n*.006),m=k=>s.v.reduce((a,v)=>a+v[k],0)/n,c=n?[m('x'),m('y')+.6,m('z')]:[q.x,q.y+1,q.z];
  const larg=Math.max(...s.v.map(v=>Math.hypot(v.x-c[0],v.z-c[2]))),raio=Math.max(3.5,Math.min(12,larg*.7));
  [...s.v].sort((a,b)=>a.y-b.y).forEach((v,k)=>ANIM.push({v,redemoinho:true,t0:t+(k%25)*.02,dur:GIRO-(k%25)*.02,c,r:raio*(.45+Math.random()*.65),ang:Math.random()*6.28,h:(Math.random()-.35)*4,espera:n>1?k/(n-1)*esp:0,para:[v.x,v.y,v.z]}));
  const fim=GIRO+esp+.4;
@@ -745,7 +754,7 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  /* guia */
  let perto=null,md=1e9;CUBOS.forEach(c=>{if(!c.visible)return;const d=Math.hypot(c.position.x-J.x,c.position.z-J.z);if(d<md){md=d;perto=c}});
  $('guia').style.display=perto&&!orbita&&!BOLEIA?'':'none';
- if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;$('dist').textContent=md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`}
+ if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=FASES[S.f].pecas[perto.userData.i%5];if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent='Vai construir: '+obra;$('dist').appendChild(sm)}}}
  R.render(cena,cam)}
 S=ler();if(S&&S.f<NF)$('cont').style.display='';
 revelar(document.querySelector('#t0 h1'));
