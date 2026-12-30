@@ -93,7 +93,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <section class="tela" id="t1">
 <h2>A Grande Enxurrada</h2>
 <img class="arte" data-img="cidade0.jpg" alt="Cidade destruída pela enxurrada">
-<p>Numa noite de chuva forte e mar bravo, a água desceu pelas ruas. A cidade não tinha drenagem nem planejamento. Todos se abrigaram a tempo, mas quase tudo virou entulho.</p>
+<p>Numa noite de chuva forte e mar bravo, a água desceu pelas ruas. Foi uma enxurrada como ninguém tinha visto. Todos se abrigaram a tempo, mas quase tudo virou entulho.</p>
 <p>Sua missão: andar pelas ruínas, achar os blocos com <b>?</b> e responder. Cada acerto reconstrói uma parte da cidade, <b>melhor do que era</b>, até o grande castelo.</p>
 <button class="bt" onclick="ir('t2')">Aceitar a missão</button>
 </section>
@@ -105,7 +105,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <h2>Qual é o seu ano?</h2>
 <div><button class="ano" data-a="2">2º ano</button><button class="ano" data-a="5">5º ano</button><button class="ano" data-a="9">9º ano</button></div>
 <button class="bt" id="comecar" disabled onclick="novo()">Entrar na cidade</button>
-<p><small>Andar: W A S D ou setas. Olhar: arraste com o mouse ou o dedo. Abrir bloco: clique no <b>?</b></small></p>
+<p><small>Andar: W A S D ou setas. Olhar: arraste com o mouse ou o dedo. Abrir bloco: clique no <b>?</b>. Voar: toque duas vezes na barra de espaço (no celular, no botão Voar).</small></p>
 </section>
 
 <section class="tela" id="prof"></section>
@@ -117,7 +117,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <div id="hud">
 <div class="caixa quem"><img id="face" alt=""><div><b id="qn"></b><br><span id="placar"></span></div></div>
 <div class="caixa obra"><b id="fn"></b><div class="barra"><i id="prog"></i></div></div>
-<div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" onclick="sair()">Início</button></div>
+<div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" id="voar">Voar</button> <button class="bt2" onclick="sair()">Início</button></div>
 </div>
 <div id="painel" class="caixa"><button class="bt2" id="menos" aria-label="Abaixar">−</button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><button class="bt2" id="mais" aria-label="Aumentar">+</button><b id="volnum"></b><button class="bt2" id="mudo">Desligar som</button></div>
 <div id="guia"><span id="seta">▲</span><span class="caixa" id="dist"></span></div>
@@ -431,23 +431,33 @@ function apoio(x,y,z){let h=0;for(let cx=Math.floor(x-RAIO);cx<=Math.floor(x+RAI
  for(const v of s){const top=v.y+v.h/2;if(Math.abs(x-v.x)<v.w/2+RAIO*.8&&Math.abs(z-v.z)<v.d/2+RAIO*.8&&top<=y+.62&&top>h)h=top}}return h}
 function mover(dx,dz){const antes={x:J.x,y:J.y,z:J.z},v=bate(J.x+dx,J.y+.02,J.z+dz,antes);
  if(!v){J.x+=dx;J.z+=dz;return}const top=v.y+v.h/2;if(top-J.y<=.62&&!bate(J.x+dx,top+.01,J.z+dz,antes)){J.x+=dx;J.z+=dz;J.y=top}}
-function pular(){if(J.chao){J.vy=6.8;J.chao=false;Som.toca('pulo',.5)}}
+/* voo: dois toques no espaço (ou o botão) ligam e desligam; os blocos ? continuam no chão */
+let VOO=false,ultEspaco=0;const ALTURA=26;
+function voar(on){if(on===VOO||!ativo||ocupado||orbita)return;VOO=on;OLHAR=null;J.vy=0;J.chao=false;
+ $('voar').textContent=on?'Pousar':'Voar';$('pular').textContent=on?'Subir':'Pular';
+ if(on){J.alvo=Math.max(ALTURA,J.y+8);J.pit=-.55;Som.toca('feitico',.6);aviso('Voando! Ande para explorar. Espaço sobe, Shift desce, 2 toques no espaço pousa.')}
+ else{J.pit=.02;Som.toca('brilho',.6);aviso('Pousando…')}}
+function fimVoo(){VOO=false;$('voar').textContent='Voar';$('pular').textContent='Pular'}
+function pular(){if(VOO)return;if(J.chao){J.vy=6.8;J.chao=false;Som.toca('pulo',.5)}}
 function andar(dt){
  const f=(tecla.KeyW||tecla.ArrowUp?1:0)-(tecla.KeyS||tecla.ArrowDown?1:0),l=(tecla.KeyD?1:0)-(tecla.KeyA?1:0),g=(tecla.ArrowLeft?1:0)-(tecla.ArrowRight?1:0);
- J.yaw+=g*dt*2.1;const vel=(tecla.ShiftLeft||tecla.ShiftRight?9:5.6)*dt,n=Math.hypot(f,l)||1,s=Math.sin(J.yaw),c=Math.cos(J.yaw);
- const dx=(-s*f+c*l)/n*vel,dz=(-c*f-s*l)/n*vel;if(dx)mover(dx,0);if(dz)mover(0,dz);
+ J.yaw+=g*dt*2.1;const vel=(VOO?14:tecla.ShiftLeft||tecla.ShiftRight?9:5.6)*dt,n=Math.hypot(f,l)||1,s=Math.sin(J.yaw),c=Math.cos(J.yaw);
+ const dx=(-s*f+c*l)/n*vel,dz=(-c*f-s*l)/n*vel;if(VOO){J.x+=dx;J.z+=dz}else{if(dx)mover(dx,0);if(dz)mover(0,dz)}
  J.x=Math.max(-35.5,Math.min(35.5,J.x));J.z=Math.max(-113,Math.min(17,J.z));
- J.vy-=19*dt;let ny=J.y+J.vy*dt;const a=apoio(J.x,J.y,J.z);if(ny<=a){ny=a;J.vy=0;J.chao=true}else J.chao=false;J.y=ny}
+ if(VOO){const s=(tecla.Space?1:0)-(tecla.ShiftLeft||tecla.ShiftRight?1:0);J.alvo=Math.max(8,Math.min(55,J.alvo+s*16*dt));J.y+=(J.alvo-J.y)*Math.min(1,dt*2.2);return}
+ J.vy=Math.max(-16,J.vy-19*dt);let ny=J.y+J.vy*dt;const a=apoio(J.x,J.y,J.z);if(ny<=a){ny=a;J.vy=0;J.chao=true}else J.chao=false;J.y=ny}
 
 function controles(){const cv=$('cv');let p=null;
  cv.addEventListener('pointerdown',e=>{OLHAR=null;p={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
  cv.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.m=Math.max(p.m,Math.hypot(e.clientX-p.x0,e.clientY-p.y0));J.yaw+=dx*.0048;J.pit=Math.max(-1.35,Math.min(1.35,J.pit+dy*.004))});
  cv.addEventListener('pointerup',e=>{if(!p||e.pointerId!==p.id)return;if(p.m<9)clicar(e.clientX,e.clientY);p=null});
  cv.addEventListener('pointercancel',()=>p=null);
- addEventListener('keydown',e=>{if(!ativo||$('veu').classList.contains('on'))return;tecla[e.code]=true;if(e.code==='Space'){pular();e.preventDefault()}if(e.code==='KeyE'||e.code==='Enter'){clicar(innerWidth/2,innerHeight/2);e.preventDefault()}if(e.code.startsWith('Arrow'))e.preventDefault()});
+ addEventListener('keydown',e=>{if(!ativo||$('veu').classList.contains('on'))return;tecla[e.code]=true;if(e.code==='Space'){e.preventDefault();if(!e.repeat){const a=performance.now();if(a-ultEspaco<320){ultEspaco=0;voar(!VOO)}else{ultEspaco=a;pular()}}}if(e.code==='KeyE'||e.code==='Enter'){clicar(innerWidth/2,innerHeight/2);e.preventDefault()}if(e.code.startsWith('Arrow'))e.preventDefault()});
  addEventListener('keyup',e=>tecla[e.code]=false);addEventListener('blur',soltar);
  document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();tecla[k]=true});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>tecla[k]=false)});
- $('pular').addEventListener('pointerdown',e=>{e.preventDefault();pular()});
+ $('pular').addEventListener('pointerdown',e=>{e.preventDefault();if(VOO)tecla.Space=true;else pular()});
+ for(const ev of['pointerup','pointerleave','pointercancel'])$('pular').addEventListener(ev,()=>tecla.Space=false);
+ $('voar').onclick=()=>{voar(!VOO);$('voar').blur()};
  if(matchMedia('(pointer:coarse)').matches)$('jogo').classList.add('toque');
  $('raio').onclick=()=>raioX(!RX);$('som').onclick=()=>{$('painel').classList.toggle('on');soltar()};$('mudo').onclick=()=>Som.alternar();
  $('vol').oninput=e=>Som.ajustar(+e.target.value);$('vol').onchange=()=>{Som.toca('certo',.6);$('vol').blur()};
@@ -460,7 +470,7 @@ function raioX(on){RX=on;for(const t of['asfalto','calcada','ciclovia','branca',
 const raio=new THREE.Raycaster(),m2=new THREE.Vector2();
 function clicar(px,py){if(!ativo||ocupado)return;m2.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);raio.setFromCamera(m2,cam);
  const h=raio.intersectObjects(CUBOS.filter(c=>c.visible),false)[0];if(!h)return;
- if(h.distance>12)return aviso('Chegue mais perto do bloco.');Som.toca('abrir',.8);pergunta(h.object.userData.i)}
+ if(VOO)return aviso('Pouse para abrir o bloco: 2 toques no espaço.');if(h.distance>12)return aviso('Chegue mais perto do bloco.');Som.toca('abrir',.8);pergunta(h.object.userData.i)}
 
 /* ===================== JOGO ===================== */
 let aberto=0,ocupado=false,travado=false,orbita=null,tAviso;
@@ -480,7 +490,7 @@ function continuar(){if(S)entrar()}
 function entrar(){document.querySelectorAll('.tela').forEach(t=>t.classList.remove('on'));$('jogo').classList.add('on');
  if(!R)iniciar3D();construirMundo();if(RX)raioX(false);
  for(let f=0;f<S.f;f++)for(let k=0;k<5;k++)montar(f*5+k,false);S.feitos.forEach(k=>montar(S.f*5+k,false));
- Object.assign(J,{x:0,y:0,z:13,yaw:0,pit:.05,vy:0});if(S.f>=5)J.z=-50;
+ fimVoo();Object.assign(J,{x:0,y:0,z:13,yaw:0,pit:.05,vy:0});if(S.f>=5)J.z=-50;
  $('face').src=URLI('avatar'+S.av+'.jpg');orbita=null;ocupado=false;ativo=true;soltar();topo();cubos();$('veu').classList.remove('on');
  aviso('Ande até um bloco ? e clique nele. A seta amarela mostra o caminho.');if(S.f===5&&S.feitos.length===5)concluir();else if(S.feitos.length===5)concluir()}
 function pergunta(k){const f=S.f,i=k%5;soltar();
@@ -520,7 +530,7 @@ function revelar(el){if(!el||!el.animate)return;const palco=document.createEleme
 function concluir(){ocupado=true;soltar();const f=S.f;Som.toca('fase',.9);
  $('cartao').innerHTML=`<h2>Fase concluída!</h2><p><b>${FASES[f].n}</b> está pronta.</p>${f===1||f===2?`<img class="arte" src="${URLI('subsolo.jpg')}" alt="Corte da rua com cabos, água, esgoto e drenagem"><p>Debaixo da rua: <b>cabos</b> em dutos, <b>água potável</b> (azul), <b>esgoto</b> (marrom) e a <b>galeria de drenagem</b> da chuva. Assim a cidade não alaga e não há fios caindo. Use o botão <b>Raio-X da rua</b> para conferir.</p>`:''}${f===4?'<p>Siga para o norte: é hora do castelo.</p>':''}${f===5?'<p>Suba a escadaria e atravesse o portão.</p>':''}<button class="bt" id="prox">${f<7?'Próxima fase':'Ver o castelo'}</button>`;
  $('veu').classList.add('on');revelar($('cartao').querySelector('h2'));$('prox').onclick=()=>{fechar();ocupado=false;S.f++;S.feitos=[];salvar();topo();cubos();if(S.f===8)vitoria();else aviso('Nova fase: '+FASES[S.f].n+'. Siga a seta.')}}
-function vitoria(){orbita={t0:performance.now()/1000};ocupado=true;Som.toca('vitoria',1);Som.toca('torcida',.8,.8);
+function vitoria(){fimVoo();orbita={t0:performance.now()/1000};ocupado=true;Som.toca('vitoria',1);Som.toca('torcida',.8,.8);
  setTimeout(()=>{if(!ativo)return;const t=k=>`${S.ok[k]} de ${S.ok[k]+S.err[k]}`;
  $('cartao').innerHTML=`<h2>A cidade renasceu!</h2><p>Parabéns, <span id="pn"></span>! Você ergueu o grande castelo.</p><p>Português: <b>${t('P')}</b> respostas certas.<br>Matemática: <b>${t('M')}</b> respostas certas.</p><button class="bt" id="passear">Passear pela cidade</button> <button class="bt" id="outra">Jogar de novo</button>`;
  $('pn').textContent=S.nome;$('veu').classList.add('on');revelar($('cartao').querySelector('h2'));$('passear').onclick=()=>{fechar();orbita=null;ocupado=false;Object.assign(J,{x:0,y:0,z:-52,yaw:0,pit:.3,vy:0});aviso('A cidade é sua. Explore à vontade.')};$('outra').onclick=()=>{fechar();ativo=false;Som.calar();ir('t2')}},11000)}
@@ -540,7 +550,7 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  CEU[1].material.opacity=progCeu;CEU.forEach(c=>{c.position.x=cam.position.x;c.position.z=cam.position.z});
  cena.fog.color.setRGB(.21+.55*progCeu,.24+.42*progCeu,.29+.3*progCeu);cena.background.setRGB(.14+.15*progCeu,.18+.32*progCeu,.24+.43*progCeu,THREE.SRGBColorSpace);LUZES.d.intensity=1.1+1*progCeu;
  /* ambiente sonoro e tempestade */
- const andando=!parado&&!orbita&&J.chao&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].some(k=>tecla[k]);
+ const andando=!parado&&!orbita&&!VOO&&J.chao&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].some(k=>tecla[k]);
  Som.fundo('passo',andando?.35:0);Som.fundo('chuva',Math.max(0,.18*(1-progCeu*2.2)));if(S.f>=4&&!parado&&t>=proxPassaro&&Som.trecho('passaros',.1,5))proxPassaro=t+300;
  if(!parado&&!document.hidden){S.tempo=(S.tempo||0)+dt}
  Som.fundo('musica',orbita||S.f>7?0:(parado?.07:.12));Som.fundo('final',orbita?.3:(S.f>7?.13:0));
@@ -551,7 +561,7 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  /* guia */
  let perto=null,md=1e9;CUBOS.forEach(c=>{if(!c.visible)return;const d=Math.hypot(c.position.x-J.x,c.position.z-J.z);if(d<md){md=d;perto=c}});
  $('guia').style.display=perto&&!orbita?'':'none';
- if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;$('dist').textContent=md<9?'Clique no bloco ?':`Bloco ? a ${Math.round(md)} m`}
+ if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;$('dist').textContent=md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`}
  R.render(cena,cam)}
 S=ler();if(S&&S.f<8)$('cont').style.display='';
 revelar(document.querySelector('#t0 h1'));

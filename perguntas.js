@@ -101,14 +101,14 @@ const BANCO={
 ["M","Qual fração é equivalente a 2/3?","8/12","4/9","3/2","5/6"]
 ],
 9:[
-["P","\"A prefeitura prometeu ruas sem alagamento. Os moradores, claro, já compraram galochas.\" A ironia sugere que os moradores:","duvidam que a promessa se cumpra","comemoram o comércio de galochas","elogiam a rapidez das obras","acreditam que a chuva acabou"],
+["P","\"Beto prometeu nunca mais se atrasar para o treino. Os colegas, claro, já levaram um travesseiro para esperar.\" A ironia sugere que os colegas:","duvidam que a promessa se cumpra","comemoram a chegada do travesseiro","elogiam a pontualidade do amigo","acreditam que o treino acabou"],
 ["P","\"Embora o projeto seja caro, ele evita prejuízos futuros.\" A conjunção \"embora\" introduz:","uma concessão","uma causa","uma conclusão","uma finalidade"],
 ["P","Num artigo de opinião, a TESE é:","a posição que o autor defende","o dado que ilustra o problema","a fala de um entrevistado","o resumo do que aconteceu"],
 ["P","\"Sem saneamento, crianças adoecem, faltam à escola e aprendem menos.\" A estratégia argumentativa é:","encadear causas e consequências","citar a palavra de um especialista","contar uma lembrança pessoal","comparar duas cidades diferentes"],
 ["P","\"O mar engoliu a calçada.\" O verbo \"engoliu\" foi usado em sentido:","figurado","técnico","literal","regional"],
 ["P","Em \"Precisa-se de pedreiros\", a palavra \"se\":","torna o sujeito indeterminado","indica uma condição","mostra ação sobre si mesmo","substitui um nome anterior"],
 ["P","Qual frase está de acordo com a norma-padrão quanto à crase?","Fomos à praça depois da aula.","Começou à chover muito cedo.","Entreguei o mapa à ele.","Voltamos à pé para casa."],
-["P","Manchete A: \"Obra atrasa dois meses\". Manchete B: \"Prefeitura abandona a população à própria sorte\". A diferença principal é que B:","julga o fato com palavras carregadas","traz mais dados sobre o prazo","informa com maior neutralidade","trata de outro assunto local"],
+["P","Manchete A: \"Jogo é adiado por causa da chuva\". Manchete B: \"Organizadores estragam o domingo da torcida\". A diferença principal é que B:","julga o fato com palavras carregadas","traz mais dados sobre o horário","informa com maior neutralidade","trata de outro assunto esportivo"],
 ["P","\"Os fios foram enterrados a fim de evitar quedas em temporais.\" A expressão \"a fim de\" indica:","finalidade","tempo","oposição","proporção"],
 ["P","\"Alguns acham o dique desnecessário; esquecem-se, porém, da última enchente.\" O autor:","contesta quem rejeita o dique","concorda que o dique é inútil","evita opinar sobre a obra","relata o custo da construção"],
 ["P","Em \"Quanto mais árvores, menor o calor\", há relação de:","proporcionalidade","concessão","explicação","alternância"],
