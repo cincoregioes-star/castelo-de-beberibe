@@ -1,6 +1,6 @@
 # Castelo de Beberibe
 
-Jogo escolar em primeira pessoa. O aluno anda por uma cidade em ruínas, clica nos blocos com **?** e responde questões de Língua Portuguesa e Matemática (2º, 5º e 9º ano, no estilo SPAECE). Cada acerto reconstrói uma parte da cidade, até o grande castelo.
+Jogo escolar em primeira pessoa. O aluno anda por uma cidade em ruínas, clica nos blocos com **?** e responde questões de Língua Portuguesa e Matemática (2º, 5º e 9º ano, no estilo SPAECE). Cada acerto reconstrói uma parte da cidade: primeiro a infraestrutura e o grande castelo, depois escolas, hospital, delegacia, bombeiros, prefeitura, fórum, praça, igreja e muito mais (12 fases, 60 obras). Pergunta errada mais de 2 vezes volta para revisão, mesmo depois de acertada.
 
 **Jogar:** https://cincoregioes-star.github.io/castelo-de-beberibe/
 

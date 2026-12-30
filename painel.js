@@ -32,11 +32,11 @@ const HAB={
 /* na mesma ordem do BANCO de cada ano: 24 de Português e 24 de Matemática */
 const HABQ={
 2:("INF CAU SOM SOM SIL SIL FRA FIN VOC CAU VOC SOM LOC ORT LOC ORT VOC INF FRA GRA SIL CAU SIL FIN "+
-   "ADI MUL NUM ADI NUM NUM ADI MUL SEQ GEO GEO MED MED ADI NUM MUL MED MED MUL MUL MUL ADI ADI NUM").split(' '),
+   "ADI MUL NUM ADI NUM NUM ADI MUL SEQ GEO GEO MED MED ADI NUM MUL MED MED MUL MUL MUL ADI ADI NUM"+" CAU INF LOC SOM SIL VOC FIN ORT FRA GRA LOC VOC ADI ADI MUL MUL NUM NUM SEQ GEO MED MED ADI MUL").split(' '),
 5:("SEN CAU OPI COE FIN SEN COE FIN LIN ORT CAU SEN COE SEN GRA COE FIN GRA COE TEMA SEN FRA SEN LOC "+
-   "OPE FRC GEO GEO PRO FRC FRC OPE MED MED FRC OPE GEO PRO MED OPE GEO EST FRC SEQ PRO FRC MED FRC").split(' '),
+   "OPE FRC GEO GEO PRO FRC FRC OPE MED MED FRC OPE GEO PRO MED OPE GEO EST FRC SEQ PRO FRC MED FRC"+" INF OPI COE SEN TEMA FIN GRA ORT LOC VOC FRA CAU OPE OPE FRC FRC MED MED GEO PRO EST SEQ OPE FRC").split(' '),
 9:("SEN COE ARG ARG SEN GRA GRA OPI COE ARG COE GRA GRA FIN GRA FRA GRA ARG OPI COE ARG GRA LIN OPI "+
-   "GEO GEO ALG PRO ALG FRC ALG GEO NUM PRO EST GEO ALG FRC PRO EST GEO NUM ALG GEO FRC GEO PRO ALG").split(' ')};
+   "GEO GEO ALG PRO ALG FRC ALG GEO NUM PRO EST GEO ALG FRC PRO EST GEO NUM ALG GEO FRC GEO PRO ALG"+" ARG OPI COE GRA SEN FIN LIN TEMA COE GRA ARG SEN ALG ALG NUM NUM FRC PRO GEO GEO GEO EST EST ALG").split(' ')};
 
 const REG={CH:'castelo_reg',
  ler(){try{const r=JSON.parse(localStorage.getItem(this.CH));if(r&&r.alunos)return r}catch(e){}return{alunos:{}}},
@@ -70,7 +70,7 @@ function situacao(a){if(!a.n)return['poucos','Sem respostas'];if(a.n<5)return['p
 
 const ABAS={geral:'Visão geral',hab:'Habilidades',alunos:'Alunos',questoes:'Questões',acao:'Plano de ação',dados:'Dados'};
 const VISTA={
- geral(d){const n=d.resp.length,ac=d.resp.filter(x=>x.ok).length,ativos=d.al.filter(a=>a.n),fim=d.al.filter(a=>a.max>=40).length,tm=n?d.resp.reduce((s,x)=>s+x.seg,0)/n:0;
+ geral(d){const n=d.resp.length,ac=d.resp.filter(x=>x.ok).length,ativos=d.al.filter(a=>a.n),fim=d.al.filter(a=>a.max>=60).length,tm=n?d.resp.reduce((s,x)=>s+x.seg,0)/n:0;
   const k=(v,t)=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`;
   const mats=['P','M'].map(m=>{const l=d.resp.filter(x=>x.mat===m),p=pct(l.filter(x=>x.ok).length,l.length);return`<tr><td>${MATN[m]}</td><td>${l.length}</td><td>${p}%${barraP(p,l.length)}</td><td>${selo(p,l.length)}</td></tr>`});
   const anos=['2','5','9'].map(an=>{const g=d.al.filter(a=>a.ano===an);if(!g.length)return'';const t=g.reduce((s,a)=>s+a.n,0),p=pct(g.reduce((s,a)=>s+a.ac,0),t);return`<tr><td>${an}º ano</td><td>${g.length}</td><td>${p}%${barraP(p,t)}</td><td>${selo(p,t)}</td></tr>`});
@@ -87,7 +87,7 @@ const VISTA={
  alunos(d){if(PN.aluno){const a=d.al.find(x=>x.id===PN.aluno);if(a)return fichaAluno(a);PN.aluno=null}
   const ord={pct:(a,b)=>(!a.n)-(!b.n)||a.pct-b.pct,nome:(a,b)=>a.nome.localeCompare(b.nome),obra:(a,b)=>b.max-a.max}[PN.ordem];
   return`<p class="nada">Toque num aluno para abrir a ficha.</p><p>Ordenar por: ${[['pct','menor acerto'],['nome','nome'],['obra','avanço na obra']].map(([k,t])=>`<button class="mini ${PN.ordem===k?'on':''}" data-ord="${k}">${t}</button>`).join('')}</p>
-  ${tabela(['Aluno','Turma','Ano','Obra','Português','Matemática','Acerto','Tempo','Situação'],[...d.al].sort(ord).map(a=>{const m=c=>{const l=a.resp.filter(x=>x.mat===c);return l.length?pct(l.filter(x=>x.ok).length,l.length)+'%':'—'},[c,t]=situacao(a);return`<tr class="clic" data-al="${esc(a.id)}"><td><b>${esc(a.nome)}</b></td><td>${esc(a.turma)||'—'}</td><td>${a.ano}º</td><td>${pct(a.max,40)}%</td><td>${m('P')}</td><td>${m('M')}</td><td>${a.n?a.pct+'%':'—'}</td><td>${minu(a.tempo)}</td><td><span class="selo ${c}">${t}</span></td></tr>`}))}`},
+  ${tabela(['Aluno','Turma','Ano','Obra','Português','Matemática','Acerto','Tempo','Situação'],[...d.al].sort(ord).map(a=>{const m=c=>{const l=a.resp.filter(x=>x.mat===c);return l.length?pct(l.filter(x=>x.ok).length,l.length)+'%':'—'},[c,t]=situacao(a);return`<tr class="clic" data-al="${esc(a.id)}"><td><b>${esc(a.nome)}</b></td><td>${esc(a.turma)||'—'}</td><td>${a.ano}º</td><td>${pct(a.max,60)}%</td><td>${m('P')}</td><td>${m('M')}</td><td>${a.n?a.pct+'%':'—'}</td><td>${minu(a.tempo)}</td><td><span class="selo ${c}">${t}</span></td></tr>`}))}`},
  questoes(d){const m={};for(const x of d.resp){const k=x.ano+':'+x.qi,q=m[k]||(m[k]={ano:x.ano,qi:x.qi,n:0,ac:0,seg:0,erro:{}});q.n++;q.ac+=x.ok;q.seg+=x.seg;if(!x.ok&&x.esc>0)q.erro[x.esc]=(q.erro[x.esc]||0)+1}
   const l=Object.values(m).filter(q=>q.ac<q.n).sort((a,b)=>a.ac/a.n-b.ac/b.n||b.n-a.n).slice(0,30);
   return`<p class="nada">As 30 questões com mais erro. A resposta errada mais escolhida mostra o engano mais comum: bom para corrigir com a turma.</p>${tabela(['Questão','Ano','Acerto','Resposta certa','Erro mais comum','Tempo médio'],l.map(q=>{const b=BANCO[q.ano][q.qi],top=Object.entries(q.erro).sort((a,b)=>b[1]-a[1])[0];return`<tr><td class="larga">${esc(b[1])}<br><small>${MATN[b[0]]} · ${HAB[HABQ[q.ano][q.qi]][0]}</small></td><td>${q.ano}º</td><td>${q.ac}/${q.n}</td><td>${esc(b[2])}</td><td>${top?esc(b[2+ +top[0]]||'')+` (${top[1]}x)`:'—'}</td><td>${minu(q.seg/q.n)}</td></tr>`}))}`},
@@ -104,7 +104,7 @@ const VISTA={
   <div class="plano"><h3>Privacidade</h3><p>Nada é enviado para a internet. Use só o primeiro nome e guarde os arquivos exportados com cuidado. O PIN evita o acesso de curiosos, mas não é uma proteção forte.</p><p>Para apagar todos os alunos deste aparelho, digite APAGAR: <input id="apg" placeholder="APAGAR"> <button class="bt2" data-ac="apagar">Apagar tudo</button></p></div><p id="msg" role="status"></p>`}};
 
 function fichaAluno(a){const erros=a.resp.filter(x=>!x.ok).slice(-12).reverse(),[c,t]=situacao(a);
- return`<button class="mini" data-al="">← Todos os alunos</button><h2>${esc(a.nome)} <span class="selo ${c}">${t}</span></h2><p>${esc(a.turma)||'Sem turma'} · ${a.ano}º ano · obra ${pct(a.max,40)}% · ${a.n} respostas, ${a.pct}% de acerto · ${minu(a.tempo)} de jogo · ${a.partidas} partida(s) · último acesso ${dataBR(a.visto)}</p>
+ return`<button class="mini" data-al="">← Todos os alunos</button><h2>${esc(a.nome)} <span class="selo ${c}">${t}</span></h2><p>${esc(a.turma)||'Sem turma'} · ${a.ano}º ano · obra ${pct(a.max,60)}% · ${a.n} respostas, ${a.pct}% de acerto · ${minu(a.tempo)} de jogo · ${a.partidas} partida(s) · último acesso ${dataBR(a.visto)}</p>
  <h3>Habilidades</h3>${tabela(['Habilidade','Matéria','Acerto','Situação','Próximo passo'],porHab(a.resp).map(h=>`<tr><td>${HAB[h.cod][0]}</td><td>${MATN[h.mat]}</td><td>${h.ac}/${h.n}${barraP(h.pct,h.n)}</td><td>${selo(h.pct,h.n)}</td><td class="larga">${h.pct<70?HAB[h.cod][2]:'Manter.'}</td></tr>`))}
  <h3>Últimos erros</h3>${tabela(['Data','Questão','Marcou','Certa','Tempo'],erros.map(x=>{const b=BANCO[x.ano][x.qi];return`<tr><td>${dataBR(x.quando)}</td><td class="larga">${esc(b[1])}</td><td>${esc(b[2+x.esc]||'—')}</td><td>${esc(b[2])}</td><td>${x.seg} s</td></tr>`}))}`}
 
@@ -133,7 +133,7 @@ async function importar(arqs){const r=REG.ler();let al=0,re=0,ruins=0;for(const 
 function pnAcao(ac){const d=pnDados(),hoje=new Date().toISOString().slice(0,10);
  if(ac==='sair'){ir('t0')}
  else if(ac==='exp'){const r=REG.ler();for(const a of Object.values(r.alunos))a.jogo=null;baixar(`castelo-dados-${hoje}.json`,JSON.stringify({jogo:'castelo-de-beberibe',alunos:r.alunos}),'application/json')}
- else if(ac==='csva')baixar(`castelo-alunos-${hoje}.csv`,csv([['Aluno','Turma','Ano','Obra %','Respostas','Acertos','Acerto %','Minutos','Situação'],...d.al.map(a=>[a.nome,a.turma,a.ano,pct(a.max,40),a.n,a.ac,a.pct,Math.round(a.tempo/60),situacao(a)[1]])]),'text/csv')
+ else if(ac==='csva')baixar(`castelo-alunos-${hoje}.csv`,csv([['Aluno','Turma','Ano','Obra %','Respostas','Acertos','Acerto %','Minutos','Situação'],...d.al.map(a=>[a.nome,a.turma,a.ano,pct(a.max,60),a.n,a.ac,a.pct,Math.round(a.tempo/60),situacao(a)[1]])]),'text/csv')
  else if(ac==='csvr')baixar(`castelo-respostas-${hoje}.csv`,csv([['Data','Aluno','Turma','Ano','Matéria','Habilidade','Questão','Marcou','Certa','Acertou','Segundos'],...d.al.flatMap(a=>a.resp.map(x=>{const b=BANCO[x.ano][x.qi];return[new Date(x.quando).toLocaleString('pt-BR'),a.nome,a.turma,a.ano,MATN[x.mat],HAB[x.hab][0],b[1],b[2+x.esc]||'',b[2],x.ok?'sim':'não',x.seg]}))]),'text/csv')
  else if(ac==='print')print();
  else if(ac==='apagar'){if(document.getElementById('apg').value.trim().toUpperCase()!=='APAGAR'){document.getElementById('msg').textContent='Digite APAGAR para confirmar.';return}
