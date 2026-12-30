@@ -72,8 +72,8 @@ function povoarNPC(){const tm={'!':icone('!','#ffd35a'),'▼':icone('▼','#7be0
   const mk=new THREE.Sprite(new THREE.SpriteMaterial({map:tm['!'],depthTest:true}));mk.scale.set(.55,.55,1);sp.userData={npc:k};sp.visible=mk.visible=false;cena.add(sp,mk);const[x,z]=lugar(m);return{m,sp,mk,tm,x,z,fase:k*1.7}})}
 function npcQuadro(t){let alvo=null,md=1e9;
  for(const n of NPCS){const v=pronta(n.m.obra);n.sp.visible=v;if(!v){n.mk.visible=false;continue}
-  const perto=Math.hypot(n.sp.position.x-J.x,n.sp.position.z-J.z)<6;if(!perto)n.fase+=.006;
-  const x=n.x+Math.sin(n.fase)*1.4;n.sp.position.set(x,perto?0:Math.abs(Math.sin(n.fase*9))*.06,n.z);
+  /* os moradores ficam parados no lugar deles */
+  const x=n.x;n.sp.position.set(x,0,n.z);
   const st=mis()[n.m.id],recebe=MISSOES.some(o=>mis()[o.id]===1&&o.leva&&o.leva[1]===n.m.id);
   n.mk.visible=recebe||!st;n.mk.material.map=n.tm[recebe?'▼':'!'];n.mk.position.set(x,2.75+Math.sin(t*3+n.fase)*.07,n.z)}
  /* entrega em andamento: mostra a mais próxima */

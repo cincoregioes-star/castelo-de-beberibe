@@ -75,8 +75,12 @@ const CATALOGO=[
 const item=id=>CATALOGO.find(c=>c[0]===id);
 
 /* ---------- criar e remover ---------- */
-function placaObra(t){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#14303f';g.fillRect(0,0,512,96);g.strokeStyle='#ffd35a';g.lineWidth=8;g.strokeRect(4,4,504,88);
- let px=52;do{g.font='bold '+px+'px system-ui,Arial';px-=2}while(g.measureText(t).width>480);g.fillStyle='#ffd35a';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);
+/* cada obra é erguida em partes, uma por pergunta certa (como nas fases do castelo) */
+const partes=o=>{const[, ,a,b]=item(o.t);return a*b>2?6:a*b>1?5:4};
+const pronta_=o=>o.n===undefined||o.n>=partes(o);
+const atual=()=>OBRAS.find(ob=>!pronta_(ob.o));
+function placaObra(t,cor='#ffd35a'){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#14303f';g.fillRect(0,0,512,96);g.strokeStyle=cor;g.lineWidth=8;g.strokeRect(4,4,504,88);
+ let px=52;do{g.font='bold '+px+'px system-ui,Arial';px-=2}while(g.measureText(t).width>480);g.fillStyle=cor;g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);
  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(4.6,.86),new THREE.MeshBasicMaterial({map:tx}))}
 function criar(o,anim){const[id,nome,a,b,faz]=item(o.t);o.a=a;o.b=b;
  const x0=XE[o.i],x1=XE[o.i+a],z0=ZE[o.j],z1=ZE[o.j+b],w=x1-x0,d=z1-z0,L=[],antes=VOX.length;
@@ -91,17 +95,22 @@ function criar(o,anim){const[id,nome,a,b,faz]=item(o.t);o.a=a;o.b=b;
  /* malhas próprias desta obra */
  if(!GEO1)GEO1=new THREE.BoxGeometry(1,1,1);const cont={};L.forEach(v=>v.i=(cont[v.t]=(cont[v.t]||0)+1)-1);
  const grupo=new THREE.Group(),m={};for(const t in cont){m[t]=new THREE.InstancedMesh(GEO1,MAT[t],cont[t]);m[t].frustumCulled=false;grupo.add(m[t])}
- const pl=placaObra(nome);pl.position.set(x0+w/2,2.7,pz+.1);grupo.add(pl);cena.add(grupo);
- const obra={o,L,m,grupo,pl,t0:performance.now()/1000,fim:!anim,c:[x0+w/2,3,z0+d/2],x0,x1,z0,z1,gente:[],carro:null};
- L.forEach((v,k)=>{v.atraso=anim?(k<nChao?Math.random()*.35:.45+Math.min(1.6,v.y*.13)+Math.random()*.7):0;poe(obra,v,anim?0:1);solidar(v)});
+ /* a estrutura sobe de baixo para cima, dividida em partes iguais */
+ const NP_=partes(o),corpo=L.slice(nChao).sort((p,q)=>p.y-q.y||p.x-q.x||p.z-q.z);L.forEach((v,k)=>v.parte=0);corpo.forEach((v,k)=>v.parte=1+Math.floor(k*NP_/corpo.length));
+ const feitas=o.n===undefined?NP_:o.n;
+ const pl=placaObra(nome),pl2=placaObra('Em obra: '+nome,'#ffffff');pl.position.set(x0+w/2,2.7,pz+.1);pl2.position.copy(pl.position);grupo.add(pl,pl2);cena.add(grupo);
+ const cubo=new THREE.Mesh(GEO1,MAT.questao),halo=new THREE.Sprite(PONTO);halo.scale.set(2.6,2.6,1);cubo.add(halo);cubo.position.set(x0+w/2-4.1,1.2,z1-3.5);grupo.add(cubo);
+ const obra={o,L,m,grupo,pl,pl2,cubo,t0:performance.now()/1000,fim:!anim,c:[x0+w/2,3,z0+d/2],x0,x1,z0,z1,gente:[],carro:null};cubo.userData.obra=obra;
+ L.forEach((v,k)=>{v.atraso=anim?Math.random()*.6:0;if(v.parte>feitas)poe(obra,v,0);else{poe(obra,v,anim?0:1);solidar(v)}});
  /* um carro na rua e duas pessoas na calçada */
  const car=new THREE.Group(),peca=(t,x,y,z,w,h,d)=>{const q=new THREE.Mesh(GEO1,MAT[t]);q.position.set(x,y,z);q.scale.set(w,h,d);car.add(q)};
  peca(['bandeira','azul','amarela','branca'][(o.i+o.j)%4],0,.7,0,1.5,.6,2.8);peca('vidro',0,1.25,-.1,1.3,.55,1.4);for(const[p,q]of[[-.75,-.9],[.75,-.9],[-.75,.9],[.75,.9]])peca('asfalto',p,.35,q,.25,.55,.55);grupo.add(car);obra.carro=car;
- for(let k=0;k<2;k++){const n=MISSOES[(o.i*3+o.j*5+k*4)%MISSOES.length].img,sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texW(n),alphaTest:.45}));sp.center.set(.5,0);sp.scale.set(2*PNPC[n]/600,2,1);grupo.add(sp);obra.gente.push(sp)}
+ /* duas pessoas paradas na calçada */
+ for(let k=0;k<2;k++){const n=MISSOES[(o.i*3+o.j*5+k*4)%MISSOES.length].img,sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texW(n),alphaTest:.45}));sp.center.set(.5,0);sp.scale.set(2*PNPC[n]/600,2,1);sp.position.set(k?x0+3.5:x0+w*.72,0,k?z0+d*.45:z1-3.5);grupo.add(sp);obra.gente.push(sp)}
  OBRAS.push(obra);return obra}
 const Mx=()=>({m:new THREE.Matrix4(),p:new THREE.Vector3(),q:new THREE.Quaternion(),s:new THREE.Vector3()});let MX=null;
 function poe(ob,v,p){if(!MX)MX=Mx();const e=1-Math.pow(1-p,3);MX.p.set(v.x,v.y+(1-e)*9,v.z);MX.q.setFromAxisAngle(UP,(1-e)*3);MX.s.set(v.w*e,v.h*e,v.d*e);MX.m.compose(MX.p,MX.q,MX.s);ob.m[v.t].setMatrixAt(v.i,MX.m);ob.m[v.t].instanceMatrix.needsUpdate=true}
-function remover(ob){ob.L.forEach(v=>celulas(v,k=>GRADE.get(k)?.delete(v)));cena.remove(ob.grupo);Object.values(ob.m).forEach(m=>m.dispose());ob.pl.material.map.dispose();ob.pl.material.dispose();OBRAS.splice(OBRAS.indexOf(ob),1)}
+function remover(ob){ob.pl2.material.map.dispose();ob.pl2.material.dispose();ob.L.forEach(v=>celulas(v,k=>GRADE.get(k)?.delete(v)));cena.remove(ob.grupo);Object.values(ob.m).forEach(m=>m.dispose());ob.pl.material.map.dispose();ob.pl.material.dispose();OBRAS.splice(OBRAS.indexOf(ob),1)}
 
 /* ---------- chamado ao entrar na cidade e a cada quadro ---------- */
 function livreCarregar(){SOBRE=null;while(OBRAS.length)remover(OBRAS[0]);if(MAPA)fecharMapa();LIVRE=[];$('mapa').style.display='none';
@@ -112,14 +121,17 @@ function livreCarregar(){SOBRE=null;while(OBRAS.length)remover(OBRAS[0]);if(MAPA
  for(const o of(S.livre||[])){if(!item(o.t))continue;const c={...o};criar(c,false);LIVRE.push(c)}}
 function livreQuadro(t,dt){
  const b=$('construir'),ver=livreOn()&&!orbita&&!MAPA&&!BOLEIA?'':'none';if(b.style.display!==ver)b.style.display=ver;
- if(livreOn()){const txt=`Reconstrução livre · ${LIVRE.length} ${LIVRE.length===1?'construção':'construções'}`;if($('fn').textContent!==txt)$('fn').textContent=txt}
- for(const ob of OBRAS){if(!ob.fim){let falta=0;for(const v of ob.L){const p=Math.min(1,Math.max(0,(t-ob.t0-v.atraso)/.7));poe(ob,v,p);if(p<1)falta++}if(!falta){ob.fim=true;Som.toca('fase',.7)}}
-  ob.pl.visible=ob.fim;
+ const emObra=atual();
+ if(livreOn()){const txt=emObra?`Em obra: ${item(emObra.o.t)[1]} (${emObra.o.n}/${partes(emObra.o)})`:`Reconstrução livre · ${LIVRE.length} ${LIVRE.length===1?'construção':'construções'}`;if($('fn').textContent!==txt){$('fn').textContent=txt;$('prog').style.width=(emObra?emObra.o.n/partes(emObra.o)*100:100)+'%'}}
+ for(const ob of OBRAS){const feitas=ob.o.n===undefined?99:ob.o.n,ok=pronta_(ob.o);
+  if(!ob.fim){let falta=0;for(const v of ob.L){if(v.parte>feitas)continue;const p=Math.min(1,Math.max(0,(t-ob.t0-v.atraso)/.7));if(v.parte===ob.nova||ob.nova===undefined)poe(ob,v,p);if(p<1&&(ob.nova===undefined||v.parte===ob.nova))falta++}if(!falta){ob.fim=true;if(ok)Som.toca('fase',.8)}}
+  const acabada=ob.fim&&ok;ob.pl.visible=ok&&ob.fim;ob.pl2.visible=!ob.pl.visible;ob.cubo.visible=!ok&&ob.fim;
+  if(ob.cubo.visible){ob.cubo.rotation.y=t*1.1;ob.cubo.position.y=1.2+Math.sin(t*2.4)*.12}
   /* carro dando a volta no quarteirão */
   const ax=ob.x0+1.5,bx=ob.x1-1.5,az=ob.z0+1.5,bz=ob.z1-1.5,W=bx-ax,D=bz-az,P=2*(W+D);let s=(t*6+ob.o.i*17+ob.o.j*29)%P,x,z,r;
   if(s<W){x=ax+s;z=az;r=-1.5708}else if(s<W+D){x=bx;z=az+s-W;r=3.1416}else if(s<2*W+D){x=bx-(s-W-D);z=bz;r=1.5708}else{x=ax;z=bz-(s-2*W-D);r=0}
-  ob.carro.position.set(x,0,z);ob.carro.rotation.y=r;ob.carro.visible=ob.fim;
-  ob.gente.forEach((g,k)=>{g.visible=ob.fim;const u=(t*.09+k*.5+ob.o.i*.13)%2,v=u<1?u:2-u;g.position.set(k?ob.x0+3.5:ob.x0+4+v*(ob.x1-ob.x0-8),Math.abs(Math.sin(t*6+k))*.05,k?ob.z0+4+v*(ob.z1-ob.z0-8):ob.z1-3.4)})}}
+  ob.carro.position.set(x,0,z);ob.carro.rotation.y=r;ob.carro.visible=acabada;
+  ob.gente.forEach(g=>g.visible=acabada)}}
 /* quem está a pé não entra no mar */
 function limitar(px,pz){if(!livreOn()){J.x=Math.max(-79,Math.min(81,J.x));J.z=Math.max(-182,Math.min(17,J.z));return}
  J.x=Math.max(XE[0]+.5,Math.min(XE[NX]-.5,J.x));J.z=Math.max(ZE[0]+.5,Math.min(ZE[NZ]-.5,J.z));
@@ -130,10 +142,13 @@ function limitar(px,pz){if(!livreOn()){J.x=Math.max(-79,Math.min(81,J.x));J.z=Ma
 
 /* ---------- telas: aviso, catálogo e mapa ---------- */
 function avisoLivre(){ocupado=false;soltar();$('cartao').classList.remove('grande');
- $('cartao').innerHTML=`<h2>Daqui em diante é reconstrução livre</h2><p>Você terminou os desafios. A parte que o professor avalia <b>já está registrada</b>.</p><p>Agora a cidade é uma ilha e você decide como ela cresce sobre o mar: estádio, comércios, casas, porto, aeroporto e muito mais. <b>Nada daqui vale nota.</b></p>`;
+ $('cartao').innerHTML=`<h2>Daqui em diante é reconstrução livre</h2><p>Você terminou os desafios. A parte que o professor avalia <b>já está registrada</b>.</p><p>Agora a cidade é uma ilha e você decide como ela cresce sobre o mar: estádio, comércios, casas, porto, aeroporto e muito mais. Cada obra é erguida com perguntas sobre <b>Beberibe, o Ceará e o Brasil</b>. <b>Nada daqui vale nota.</b></p>`;
  botao('Começar a construir',()=>{S.avisoLivre=true;salvar();fechar();catalogo()});botao('Só passear por enquanto',()=>{S.avisoLivre=true;salvar();fechar()},'bt2');$('veu').classList.add('on')}
 function catalogo(){if(!ativo||!livreOn()||orbita)return;desembarcar(true);soltar();if(VOO)fimVoo();$('cartao').classList.remove('grande');
- $('cartao').innerHTML=`<h2>O que vamos construir?</h2><p><small>Reconstrução livre: não vale nota. Escolha e depois toque num quadrado dourado sobre o mar.</small></p><div class="cat">${CATALOGO.map(c=>`<button data-t="${c[0]}"><b>${c[1]}</b><small>${c[2]*c[3]>1?c[2]*c[3]+' lotes':'1 lote'}</small></button>`).join('')}</div>`;
+ const emObra=atual();
+ if(emObra){$('cartao').innerHTML=`<h2>Termine a obra atual</h2><p><b>${item(emObra.o.t)[1]}</b>: ${emObra.o.n} de ${partes(emObra.o)} partes. Vá até o bloco <b>?</b> na frente dela e responda.</p>`;
+  botao('Voltar à cidade',fechar);botao('Desistir desta obra',()=>{fechar();remover(emObra);LIVRE.splice(LIVRE.indexOf(emObra.o),1);guardar();if(!terra(J.x,J.z))Object.assign(J,{x:0,y:0,z:-64,vy:0});aviso('Obra retirada.')},'bt2');$('veu').classList.add('on');return}
+ $('cartao').innerHTML=`<h2>O que vamos construir?</h2><p><small>Escolha, toque num quadrado dourado sobre o mar e erga a obra respondendo sobre Beberibe, Ceará e Brasil. Não vale nota.</small></p><div class="cat">${CATALOGO.map(c=>`<button data-t="${c[0]}"><b>${c[1]}</b><small>${partes({t:c[0]})} perguntas</small></button>`).join('')}</div>`;
  $('cartao').querySelectorAll('.cat button').forEach(b=>b.onclick=()=>{fechar();abrirMapa(b.dataset.t)});
  if(LIVRE.length)botao('Remover uma construção',()=>{fechar();abrirMapa(null)},'bt2');botao('Voltar à cidade',fechar,'bt2');$('veu').classList.add('on')}
 function cabe(a,b,i,j){let perto=false;for(let p=i;p<i+a;p++)for(let q=j;q<j+b;q++){if(p<0||q<0||p>=NX||q>=NZ||terraCel(p,q))return false;if(terraCel(p+1,q)||terraCel(p-1,q)||terraCel(p,q+1)||terraCel(p,q-1))perto=true}return perto}
@@ -154,14 +169,40 @@ function ceuMapa(sim){CEU.forEach(c=>c.visible=!sim);const m=$('mira');if(m)m.st
 function camMapa(){const H=Math.max(MAPA.d/1.25,MAPA.w/(1.3*cam.aspect))+25;cena.fog.near=2000;cena.fog.far=3000;cena.background.set(0x2f7f9e);cam.position.set(MAPA.cx,H,MAPA.cz+H*.22);cam.lookAt(MAPA.cx,0,MAPA.cz+2)}
 function camSobre(){const o=SOBRE.ob,l=Math.max(o.x1-o.x0,o.z1-o.z0),k=(SOBRE.fim-performance.now())/5200;cam.position.set(o.c[0]+l*.35*(k-.5),l*.75,o.z1+l*.45);cam.lookAt(o.c[0],1,o.c[2]);if(k<=0)SOBRE=null}
 function mapaClique(){const h=raio.intersectObjects(MAPA.marcas.children,false)[0];if(!h)return;const v=h.object.userData,t=MAPA.t;
- if(t){fecharMapa();const o={t,i:v.i,j:v.j};const ob=criar(o,true);LIVRE.push(o);guardar();
+ if(t){fecharMapa();const o={t,i:v.i,j:v.j,n:0};const ob=criar(o,true);LIVRE.push(o);guardar();
   Som.toca('invocar',.7);Som.toca('transforma',.6,.4);Som.toca('pedras',.5,.9);
   /* mostra a obra sendo montada do alto; depois o construtor está na calçada dela, olhando para ela */
-  Object.assign(J,{x:(ob.x0+ob.x1)/2-5,z:ob.z1-1.6,y:0,vy:0,pit:.14});J.yaw=Math.atan2(J.x-ob.c[0],J.z-ob.c[2]);SOBRE={ob,fim:performance.now()+5200};
-  espiral(ob.c,(ob.x1-ob.x0)/3,2.2);aviso(`Construindo: ${item(t)[1]}!`)}
+  diante(ob);SOBRE={ob,fim:performance.now()+5200};
+  espiral(ob.c,(ob.x1-ob.x0)/3,2.2);aviso(`Terreno pronto. Responda no bloco ? para erguer: ${item(t)[1]}.`)}
  else{if(!podeRemover(v)){aviso('Remova primeiro as obras que ficam depois desta, para nenhuma ficar isolada no mar.');return}
   fecharMapa();const ob=OBRAS.find(q=>q.o.i===v.i&&q.o.j===v.j);if(ob)remover(ob);LIVRE.splice(LIVRE.indexOf(v),1);guardar();Som.toca('pedras',.7);
   if(!terra(J.x,J.z))Object.assign(J,{x:0,y:0,z:-64,vy:0});aviso('Obra removida.')}}
-function guardar(){S.livre=LIVRE.map(({t,i,j})=>({t,i,j}));salvar()}
+function guardar(){S.livre=LIVRE.map(({t,i,j,n})=>n===undefined?{t,i,j}:{t,i,j,n});salvar()}
 /* para o professor conhecer a parte livre sem responder as 60 perguntas; não é salvo nem entra no painel */
 function demoLivre(){S={av:0,ano:'5',nome:'Professor',turma:'',demo:true,tempo:0,seguidos:0,f:NF,feitos:[],filaP:[],filaM:[],v2:true,erros:{},revisar:[],ok:{P:0,M:0},err:{P:0,M:0},livre:[]};entrar()}
+
+/* ---------- as perguntas da obra ---------- */
+function geo(){const g=S.geo||(S.geo={fila:[],ok:0,err:0});g.fila=g.fila.filter(i=>CIDADE[i]);
+ if(!g.fila.length){const ids=CIDADE.map((q,i)=>i).filter(i=>String(S.ano)!=='2'||CIDADE[i].n===1);g.fila=mix(ids)}return g}
+function perguntaObra(ob){desembarcar(true);soltar();const g=geo(),qi=g.fila[0],q=CIDADE[qi],total=partes(ob.o);travado=false;$('cartao').classList.remove('grande');
+ $('cartao').innerHTML=`<h2>${item(ob.o.t)[1]}: parte ${ob.o.n+1} de ${total}</h2><small>${q.tema}</small><div class="ferr"><button class="bt2" id="ouvir">🔈 Ouvir</button><button class="bt2" id="letra">A+ Letra grande</button> <button class="bt2" id="dica">💡 Dica</button></div><div class="enun"></div><div id="ops"></div><p class="dicap" id="dicap" style="display:none"></p><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
+ $('cartao').querySelector('.enun').textContent=q.p;$('fechar').onclick=fechar;
+ const ordem=mix([q.c,...q.e]);$('dica').onclick=()=>{$('dicap').textContent='💡 '+q.d;$('dicap').style.display=''};$('letra').onclick=()=>$('cartao').classList.toggle('grande');
+ if(window.speechSynthesis)$('ouvir').onclick=()=>falar(q.p+'. '+ordem.map((o,n)=>'Opção '+'ABCD'[n]+': '+o).join('. '));else $('ouvir').style.display='none';
+ ordem.forEach((o,n)=>{const b=document.createElement('button');b.className='op';b.textContent='ABCD'[n]+') '+o;b.onclick=()=>{
+  if(travado||performance.now()-aberto<450)return;travado=true;calarVoz();g.fila.shift();$('dica').style.display=$('dicap').style.display='none';
+  if(o===q.c){b.classList.add('ok');Som.toca('certo',.9);g.ok++;$('ret').textContent='Certo!';const ex=document.createElement('p');ex.className='expl';ex.textContent='Você sabia? '+q.x;$('ret').after(ex);
+   /* a parte conta já no acerto, para não se perder se a página fechar */
+   ob.o.n++;guardar();$('acao').innerHTML='<button class="bt" id="segue">Montar a parte</button>';$('segue').onclick=()=>{$('segue').onclick=null;fechar();erguer(ob)};$('segue').scrollIntoView({block:'nearest'})}
+  else{b.classList.add('no');Som.toca('erro',.8);g.err++;g.fila.push(qi);salvar();$('cartao').classList.add('treme');setTimeout(()=>$('cartao').classList.remove('treme'),900);
+   $('ret').textContent='Ainda não. Dica: '+q.d+' O bloco trará outra pergunta.';$('acao').innerHTML='<button class="bt">Entendi</button>';$('acao').firstChild.onclick=fechar}};
+  $('ops').appendChild(b)});
+ aberto=performance.now();$('veu').classList.add('on')}
+function erguer(ob){ob.nova=ob.o.n;ob.t0=performance.now()/1000;ob.fim=false;
+ ob.L.forEach(v=>{if(v.parte===ob.nova){v.atraso=.2+Math.random()*1.3;solidar(v);poe(ob,v,0)}});
+ Som.toca('invocar',.7);Som.toca('transforma',.6,.4);Som.toca('pedras',.5,.9);espiral(ob.c,(ob.x1-ob.x0)/3,2.2);
+ /* se alguém ficou dentro da parede nova, volta para a calçada */
+ if(bate(J.x,J.y+.05,J.z))diante(ob);
+ aviso(pronta_(ob.o)?`Obra concluída: ${item(ob.o.t)[1]}!`:`Parte ${ob.o.n} de ${partes(ob.o)} montada.`)}
+/* na rua, de frente para o bloco ? e para a obra */
+function diante(ob){Object.assign(J,{x:(ob.x0+ob.x1)/2-5.4,z:ob.z1-.6,y:0,vy:0,pit:.02});J.yaw=Math.atan2(J.x-(ob.cubo.position.x+1.4),J.z-(ob.cubo.position.z-4))}

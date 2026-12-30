@@ -625,6 +625,7 @@ const raio=new THREE.Raycaster(),m2=new THREE.Vector2();
 function clicar(px,py){if(!ativo||ocupado)return;m2.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);raio.setFromCamera(m2,cam);
  if(MAPA){mapaClique();return}
  if(SOBRE){SOBRE=null;return}
+ const ob=atual();if(ob&&ob.cubo.visible){const q=raio.intersectObject(ob.cubo,false)[0];if(q){if(BOLEIA)return aviso('Desça da carruagem para abrir o bloco.');if(VOO)return aviso('Pouse para abrir o bloco: 2 toques no espaço.');if(q.distance>12)return aviso('Chegue mais perto do bloco.');Som.toca('abrir',.8);return perguntaObra(ob)}}
  const h=raio.intersectObjects(CUBOS.filter(c=>c.visible),false)[0];
  if(!h){const p=raio.intersectObjects([...GENTE,COCHE,...NPCS.map(n=>n.sp)].filter(c=>c.visible),false)[0];if(p&&p.distance<14){if(p.object.userData.coche)embarcar();else if(p.object.userData.npc!==undefined)falarCom(p.object.userData.npc);else{Som.toca('clique',.7);aviso(p.object.userData.fala)}}return}
  if(BOLEIA){aviso('Desça da carruagem para abrir o bloco.');return}
@@ -776,13 +777,14 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  if(orbita&&!parado||orbita&&t-orbita.t0<30){orbita.fogo=(orbita.fogo||0)-dt;if(orbita.fogo<0){orbita.fogo=.55;fogos();if(Math.random()<.4)Som.toca('fogos',.6)}}
  AGUA.material.map.offset.set(t*.03,Math.sin(t*.4)*.2);
  /* guia */
- let perto=null,md=1e9;CUBOS.forEach(c=>{if(!c.visible)return;const d=Math.hypot(c.position.x-J.x,c.position.z-J.z);if(d<md){md=d;perto=c}});
+ let perto=null,md=1e9;const emObra=atual();if(emObra&&emObra.cubo.visible){perto=emObra.cubo;md=Math.hypot(perto.position.x-J.x,perto.position.z-J.z)}CUBOS.forEach(c=>{if(!c.visible)return;const d=Math.hypot(c.position.x-J.x,c.position.z-J.z);if(d<md){md=d;perto=c}});
  $('guia').style.display=perto&&!orbita&&!BOLEIA?'':'none';
- if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=FASES[S.f].pecas[perto.userData.i%5];if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent='Vai construir: '+obra;$('dist').appendChild(sm)}}}
+ if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=perto.userData.obra?item(perto.userData.obra.o.t)[1]:FASES[S.f].pecas[perto.userData.i%5];if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent='Vai construir: '+obra;$('dist').appendChild(sm)}}}
  R.render(cena,cam)}
 S=ler();botaoContinuar();
 revelar(document.querySelector('#t0 h1'));
 </script>
 <script src="perguntas2.js"></script>
 <script src="moradores.js"></script>
+<script src="cidade.js"></script>
 <script src="livre.js"></script></body></html>
