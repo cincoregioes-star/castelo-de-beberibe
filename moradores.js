@@ -81,6 +81,13 @@ function npcQuadro(t){let alvo=null,md=1e9;
  const e=$('missao');if(!alvo||orbita){e.style.display='none';return}
  let a=Math.atan2(-(alvo.n.x-J.x),-(alvo.n.z-J.z))-J.yaw;const s=['↑','↖','←','↙','↓','↘','→','↗'][((Math.round(a/(Math.PI/4))%8)+8)%8];
  const txt=`Levar ${alvo.o.leva[0]} → ${alvo.n.m.nome} · ${Math.round(alvo.d)} m ${s}`;if(e.textContent!==txt)e.textContent=txt;e.style.top=$('hud').offsetHeight+16+'px';e.style.display=''}
+/* destino da seta quando não há bloco ?: entrega em andamento, depois pedido de morador, depois o castelo */
+function rumoLivre(){const d=n=>Math.hypot(n.x-J.x,n.z-J.z),maisPerto=l=>l.sort((a,b)=>d(a)-d(b))[0];
+ let n=maisPerto(MISSOES.filter(o=>mis()[o.id]===1&&o.leva).map(o=>NPCS.find(n=>n.m.id===o.leva[1])));
+ if(n)return{x:n.x,z:n.z,nome:n.m.nome,perto:'Clique em '+n.m.nome,sub:'Entregar o pedido'};
+ n=maisPerto(NPCS.filter(n=>n.sp.visible&&!mis()[n.m.id]&&(!n.m.leva||pronta(MISSOES.find(o=>o.id===n.m.leva[1]).obra))));
+ if(n)return{x:n.x,z:n.z,nome:n.m.nome,perto:'Clique em '+n.m.nome,sub:'Tem um pedido de ajuda'};
+ return{x:0,z:-70,nome:'Castelo',perto:'Você chegou ao castelo',sub:'A cidade está completa'}}
 function cartaoMorador(m,html){$('cartao').classList.remove('grande');$('cartao').innerHTML=`<img class="retrato" src="${URLI(m.img+'.webp')}" alt=""><h2>${m.nome}</h2>`+html;$('veu').classList.add('on')}
 function botao(txt,fn,cls){const b=document.createElement('button');b.className=cls||'bt';b.textContent=txt;b.onclick=fn;$('cartao').appendChild(b);return b}
 function falarCom(k){const m=MISSOES[k];soltar();Som.toca('clique',.7);

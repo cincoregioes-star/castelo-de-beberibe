@@ -28,5 +28,5 @@ Os dados ficam só no aparelho em que o aluno jogou. Para juntar vários aparelh
 - No mesmo computador, saem primeiro as perguntas menos usadas.
 
 ## Reconstrução livre
-- Depois das 60 perguntas avaliadas, a cidade vira uma ilha. Cada nova construção é erguida em partes, respondendo perguntas sobre Beberibe, Ceará e Brasil. Não vale nota.
+- Depois das 60 perguntas avaliadas, a cidade vira uma ilha. A seta leva até o próximo bloco ?, cada obra é uma surpresa e é erguida em partes, com redemoinho mágico, respondendo sobre Beberibe, Ceará e Brasil. Não vale nota.
 - O painel do professor tem o botão "Testar a reconstrução livre".

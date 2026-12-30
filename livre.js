@@ -3,7 +3,7 @@ const XE=[-159,-135,-111,-87,...[1,2,3,4,5,6].map(i=>-87+i*170/7),83,107,131,155
 const ZE=[-256,-232,-208,-184,...[1,2,3,4,5,6,7].map(j=>-184+j*25.5),20,44,68,92];
 const NX=XE.length-1,NZ=ZE.length-1;
 const daCidade=(i,j)=>i>=3&&i<=9&&j>=3&&j<=10;
-let LIVRE=[],MAPA=null,SOBRE=null,OBRAS=[],GEO1=null;
+let LIVRE=[],SOBRE=null,OBRAS=[],GEO1=null;
 const livreOn=()=>!!S&&S.f>=NF;
 const lote=(i,j)=>LIVRE.find(o=>i>=o.i&&i<o.i+o.a&&j>=o.j&&j<o.j+o.b);
 const terraCel=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ&&(daCidade(i,j)||!!lote(i,j));
@@ -98,9 +98,9 @@ function criar(o,anim){const[id,nome,a,b,faz]=item(o.t);o.a=a;o.b=b;
  /* a estrutura sobe de baixo para cima, dividida em partes iguais */
  const NP_=partes(o),corpo=L.slice(nChao).sort((p,q)=>p.y-q.y||p.x-q.x||p.z-q.z);L.forEach((v,k)=>v.parte=0);corpo.forEach((v,k)=>v.parte=1+Math.floor(k*NP_/corpo.length));
  const feitas=o.n===undefined?NP_:o.n;
- const pl=placaObra(nome),pl2=placaObra('Em obra: '+nome,'#ffffff');pl.position.set(x0+w/2,2.7,pz+.1);pl2.position.copy(pl.position);grupo.add(pl,pl2);cena.add(grupo);
- const cubo=new THREE.Mesh(GEO1,MAT.questao),halo=new THREE.Sprite(PONTO);halo.scale.set(2.6,2.6,1);cubo.add(halo);cubo.position.set(x0+w/2-4.1,1.2,z1-3.5);grupo.add(cubo);
- const obra={o,L,m,grupo,pl,pl2,cubo,t0:performance.now()/1000,fim:!anim,c:[x0+w/2,3,z0+d/2],x0,x1,z0,z1,gente:[],carro:null};cubo.userData.obra=obra;
+ const pl=placaObra(nome),pl2=placaObra('Em obra: '+nome,'#ffffff'),pl0=placaObra('Obra surpresa','#ffffff');pl.position.set(x0+w/2,2.7,pz+.1);pl2.position.copy(pl.position);pl0.position.copy(pl.position);grupo.add(pl,pl2,pl0);cena.add(grupo);
+ const cubo=new THREE.Mesh(GEO1,MAT.questao),halo=new THREE.Sprite(PONTO);halo.scale.set(2.6,2.6,1);cubo.add(halo);grupo.add(cubo);
+ const obra={o,L,m,grupo,pl,pl2,pl0,anim:null,cubo,t0:performance.now()/1000,fim:!anim,c:[x0+w/2,3,z0+d/2],x0,x1,z0,z1,gente:[],carro:null};cubo.userData.obra=obra;moverCubo(obra);
  L.forEach((v,k)=>{v.atraso=anim?Math.random()*.6:0;if(v.parte>feitas)poe(obra,v,0);else{poe(obra,v,anim?0:1);solidar(v)}});
  /* um carro na rua e duas pessoas na calçada */
  const car=new THREE.Group(),peca=(t,x,y,z,w,h,d)=>{const q=new THREE.Mesh(GEO1,MAT[t]);q.position.set(x,y,z);q.scale.set(w,h,d);car.add(q)};
@@ -110,22 +110,34 @@ function criar(o,anim){const[id,nome,a,b,faz]=item(o.t);o.a=a;o.b=b;
  OBRAS.push(obra);return obra}
 const Mx=()=>({m:new THREE.Matrix4(),p:new THREE.Vector3(),q:new THREE.Quaternion(),s:new THREE.Vector3()});let MX=null;
 function poe(ob,v,p){if(!MX)MX=Mx();const e=1-Math.pow(1-p,3);MX.p.set(v.x,v.y+(1-e)*9,v.z);MX.q.setFromAxisAngle(UP,(1-e)*3);MX.s.set(v.w*e,v.h*e,v.d*e);MX.m.compose(MX.p,MX.q,MX.s);ob.m[v.t].setMatrixAt(v.i,MX.m);ob.m[v.t].instanceMatrix.needsUpdate=true}
-function remover(ob){ob.pl2.material.map.dispose();ob.pl2.material.dispose();ob.L.forEach(v=>celulas(v,k=>GRADE.get(k)?.delete(v)));cena.remove(ob.grupo);Object.values(ob.m).forEach(m=>m.dispose());ob.pl.material.map.dispose();ob.pl.material.dispose();OBRAS.splice(OBRAS.indexOf(ob),1)}
+/* a cada parte o bloco ? aparece em outro ponto da calçada */
+function ponto(ob){const{x0,x1,z0,z1,o}=ob,w=x1-x0,d=z1-z0,P=[[x0+w*.28,z1-3.5,0,1],[x1-3.5,z0+d*.5,1,0],[x0+w*.62,z0+3.5,0,-1],[x0+3.5,z0+d*.72,-1,0],[x0+w*.8,z1-3.5,0,1],[x1-3.5,z0+d*.25,1,0]];return P[(o.i*3+o.j+(o.n||0))%P.length]}
+function moverCubo(ob){const[x,z]=ponto(ob);ob.cubo.position.set(x,1.2,z)}
+function remover(ob){for(const p of[ob.pl2,ob.pl0]){p.material.map.dispose();p.material.dispose()}ob.L.forEach(v=>celulas(v,k=>GRADE.get(k)?.delete(v)));cena.remove(ob.grupo);Object.values(ob.m).forEach(m=>m.dispose());ob.pl.material.map.dispose();ob.pl.material.dispose();OBRAS.splice(OBRAS.indexOf(ob),1)}
 
 /* ---------- chamado ao entrar na cidade e a cada quadro ---------- */
-function livreCarregar(){SOBRE=null;while(OBRAS.length)remover(OBRAS[0]);if(MAPA)fecharMapa();LIVRE=[];$('mapa').style.display='none';
+function livreCarregar(){SOBRE=null;while(OBRAS.length)remover(OBRAS[0]);LIVRE=[];PROX=0;
  AGUA.scale.set(3,2,1);AGUA.material.map.repeat.set(210,220);
  if(!livreOn())return;
  /* o paredão do oeste sai para a cidade poder crescer para aquele lado */
  VOX.filter(v=>v.on&&v.x<-79.5&&(v.t==='falesia'||v.t==='grama')).forEach(desligar);
  for(const o of(S.livre||[])){if(!item(o.t))continue;const c={...o};criar(c,false);LIVRE.push(c)}}
+function livrePeca(ob,v,x,y,z,k,ry){if(!MX)MX=Mx();MX.p.set(x,y,z);MX.q.setFromAxisAngle(UP,ry||0);MX.s.set(v.w*k,v.h*k,v.d*k);MX.m.compose(MX.p,MX.q,MX.s);ob.m[v.t].setMatrixAt(v.i,MX.m);ob.m[v.t].instanceMatrix.needsUpdate=true}
+/* o mesmo efeito das fases: as peças giram fechando no centro e depois voam para o lugar */
+function girar(ob,t){for(let n=ob.anim.length-1;n>=0;n--){const a=ob.anim[n],v=a.v,p=(t-a.t0)/a.dur;if(p<0)continue;
+  if(!a.voo){if(p<1){const r=a.r*(1-p*p),g=a.ang+volta(p);livrePeca(ob,v,a.c[0]+Math.cos(g)*r,a.c[1]+a.h*(1-p),a.c[2]+Math.sin(g)*r,.3*(1-p*.8),g*2)}
+   else{livrePeca(ob,v,0,-50,0,0);a.voo=true;a.t0=t+a.espera;a.dur=.4}continue}
+  if(p>=1){livrePeca(ob,v,v.x,v.y,v.z,1);ob.anim.splice(n,1);if(t-ultEncaixe>.11){ultEncaixe=t;Som.toca('encaixe',.45,0,.8+Math.random()*.6);brilho('estrela',v.x,v.y+v.h/2,v.z,{dur:.45,de:.3,ate:2.2})}continue}
+  const e=1-Math.pow(1-p,3);livrePeca(ob,v,a.c[0]+(v.x-a.c[0])*e,a.c[1]+(v.y-a.c[1])*e+Math.sin(p*3.14)*2.5,a.c[2]+(v.z-a.c[2])*e,.25+.75*e,(1-e)*5)}}
 function livreQuadro(t,dt){
- const b=$('construir'),ver=livreOn()&&!orbita&&!MAPA&&!BOLEIA?'':'none';if(b.style.display!==ver)b.style.display=ver;
+ /* terminada uma obra, o jogo abre a próxima */
+ if(livreOn()&&ativo&&S.avisoLivre&&!atual()&&!completa()&&OBRAS.every(o=>o.fim)&&!orbita&&!BOLEIA&&!VOO&&!$('veu').classList.contains('on')){if(!PROX)PROX=t+2.5;else if(t>PROX){PROX=0;proxima()}}else PROX=0;
  const emObra=atual();
- if(livreOn()){const txt=emObra?`Em obra: ${item(emObra.o.t)[1]} (${emObra.o.n}/${partes(emObra.o)})`:`Reconstrução livre · ${LIVRE.length} ${LIVRE.length===1?'construção':'construções'}`;if($('fn').textContent!==txt){$('fn').textContent=txt;$('prog').style.width=(emObra?emObra.o.n/partes(emObra.o)*100:100)+'%'}}
+ if(livreOn()){const txt=emObra?(emObra.o.n?`Em obra: ${item(emObra.o.t)[1]} (${emObra.o.n}/${partes(emObra.o)})`:'Obra surpresa: responda no bloco ?'):`${completa()?'Cidade completa':'Reconstrução livre'} · ${LIVRE.length} ${LIVRE.length===1?'construção':'construções'}`;if($('fn').textContent!==txt){$('fn').textContent=txt;$('prog').style.width=(emObra?emObra.o.n/partes(emObra.o)*100:100)+'%'}}
  for(const ob of OBRAS){const feitas=ob.o.n===undefined?99:ob.o.n,ok=pronta_(ob.o);
-  if(!ob.fim){let falta=0;for(const v of ob.L){if(v.parte>feitas)continue;const p=Math.min(1,Math.max(0,(t-ob.t0-v.atraso)/.7));if(v.parte===ob.nova||ob.nova===undefined)poe(ob,v,p);if(p<1&&(ob.nova===undefined||v.parte===ob.nova))falta++}if(!falta){ob.fim=true;if(ok)Som.toca('fase',.8)}}
-  const acabada=ob.fim&&ok;ob.pl.visible=ok&&ob.fim;ob.pl2.visible=!ob.pl.visible;ob.cubo.visible=!ok&&ob.fim;
+  if(ob.anim){girar(ob,t);if(!ob.anim.length){ob.anim=null;ob.fim=true;moverCubo(ob);if(ok)Som.toca('fase',.8)}}
+  else if(!ob.fim){let falta=0;for(const v of ob.L){if(v.parte>feitas)continue;const p=Math.min(1,Math.max(0,(t-ob.t0-v.atraso)/.7));if(v.parte===ob.nova||ob.nova===undefined)poe(ob,v,p);if(p<1&&(ob.nova===undefined||v.parte===ob.nova))falta++}if(!falta){ob.fim=true;if(ok)Som.toca('fase',.8)}}
+  const acabada=ob.fim&&ok;ob.pl.visible=ok&&ob.fim;ob.pl0.visible=ob.o.n===0;ob.pl2.visible=!ob.pl.visible&&!ob.pl0.visible;ob.cubo.visible=!ok&&ob.fim;
   if(ob.cubo.visible){ob.cubo.rotation.y=t*1.1;ob.cubo.position.y=1.2+Math.sin(t*2.4)*.12}
   /* carro dando a volta no quarteirão */
   const ax=ob.x0+1.5,bx=ob.x1-1.5,az=ob.z0+1.5,bz=ob.z1-1.5,W=bx-ax,D=bz-az,P=2*(W+D);let s=(t*6+ob.o.i*17+ob.o.j*29)%P,x,z,r;
@@ -140,43 +152,19 @@ function limitar(px,pz){if(!livreOn()){J.x=Math.max(-79,Math.min(81,J.x));J.z=Ma
  /* pousou sobre a água: vai para a terra mais próxima */
  for(let r=1;r<200;r++)for(let k=0;k<16;k++){const a=k*Math.PI/8,x=J.x+Math.cos(a)*r,z=J.z+Math.sin(a)*r;if(terra(x,z)&&!bate(x,.3,z)){J.x=x;J.z=z;aviso('Você pousou na terra firme mais próxima.');return}}}
 
-/* ---------- telas: aviso, catálogo e mapa ---------- */
+/* ---------- aviso e próxima obra ---------- */
 function avisoLivre(){ocupado=false;soltar();$('cartao').classList.remove('grande');
- $('cartao').innerHTML=`<h2>Daqui em diante é reconstrução livre</h2><p>Você terminou os desafios. A parte que o professor avalia <b>já está registrada</b>.</p><p>Agora a cidade é uma ilha e você decide como ela cresce sobre o mar: estádio, comércios, casas, porto, aeroporto e muito mais. Cada obra é erguida com perguntas sobre <b>Beberibe, o Ceará e o Brasil</b>. <b>Nada daqui vale nota.</b></p>`;
- botao('Começar a construir',()=>{S.avisoLivre=true;salvar();fechar();catalogo()});botao('Só passear por enquanto',()=>{S.avisoLivre=true;salvar();fechar()},'bt2');$('veu').classList.add('on')}
-function catalogo(){if(!ativo||!livreOn()||orbita)return;desembarcar(true);soltar();if(VOO)fimVoo();$('cartao').classList.remove('grande');
- const emObra=atual();
- if(emObra){$('cartao').innerHTML=`<h2>Termine a obra atual</h2><p><b>${item(emObra.o.t)[1]}</b>: ${emObra.o.n} de ${partes(emObra.o)} partes. Vá até o bloco <b>?</b> na frente dela e responda.</p>`;
-  botao('Voltar à cidade',fechar);botao('Desistir desta obra',()=>{fechar();remover(emObra);LIVRE.splice(LIVRE.indexOf(emObra.o),1);guardar();if(!terra(J.x,J.z))Object.assign(J,{x:0,y:0,z:-64,vy:0});aviso('Obra retirada.')},'bt2');$('veu').classList.add('on');return}
- $('cartao').innerHTML=`<h2>O que vamos construir?</h2><p><small>Escolha, toque num quadrado dourado sobre o mar e erga a obra respondendo sobre Beberibe, Ceará e Brasil. Não vale nota.</small></p><div class="cat">${CATALOGO.map(c=>`<button data-t="${c[0]}"><b>${c[1]}</b><small>${partes({t:c[0]})} perguntas</small></button>`).join('')}</div>`;
- $('cartao').querySelectorAll('.cat button').forEach(b=>b.onclick=()=>{fechar();abrirMapa(b.dataset.t)});
- if(LIVRE.length)botao('Remover uma construção',()=>{fechar();abrirMapa(null)},'bt2');botao('Voltar à cidade',fechar,'bt2');$('veu').classList.add('on')}
+ $('cartao').innerHTML=`<h2>Daqui em diante é reconstrução livre</h2><p>Você terminou os desafios. A parte que o professor avalia <b>já está registrada</b>.</p><p>Agora a cidade é uma ilha que cresce sobre o mar. <b>Siga a seta</b> até o bloco <b>?</b>: cada obra é uma surpresa, e você só descobre o que está construindo quando começa a responder sobre <b>Beberibe, o Ceará e o Brasil</b>. <b>Nada daqui vale nota.</b></p>`;
+ botao('Começar a construir',()=>{S.avisoLivre=true;salvar();fechar()});$('veu').classList.add('on')}
 function cabe(a,b,i,j){let perto=false;for(let p=i;p<i+a;p++)for(let q=j;q<j+b;q++){if(p<0||q<0||p>=NX||q>=NZ||terraCel(p,q))return false;if(terraCel(p+1,q)||terraCel(p-1,q)||terraCel(p,q+1)||terraCel(p,q-1))perto=true}return perto}
-/* só deixa remover se nenhuma outra obra ficar isolada no mar */
-function podeRemover(o){const resto=LIVRE.filter(q=>q!==o),tem=(i,j)=>daCidade(i,j)||resto.find(q=>i>=q.i&&i<q.i+q.a&&j>=q.j&&j<q.j+q.b);const vis=new Set(['3,3']),fila=[[3,3]];
- while(fila.length){const[i,j]=fila.pop();for(const[p,q]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]])if(p>=0&&q>=0&&p<NX&&q<NZ&&!vis.has(p+','+q)&&tem(p,q)){vis.add(p+','+q);fila.push([p,q])}}
- return resto.every(q=>vis.has(q.i+','+q.j))}
-function abrirMapa(t){fecharMapa();const marcas=new THREE.Group(),alvo=new Map(),m=new THREE.MeshBasicMaterial({color:t?0xffd35a:0xff5a4a,transparent:true,opacity:.5,depthWrite:false,fog:false});
- if(t){const[,,a,b]=item(t);for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++)if(cabe(a,b,i,j))for(let p=i;p<i+a;p++)for(let q=j;q<j+b;q++){const k=p+','+q;if(!alvo.has(k))alvo.set(k,{i,j})}}
- else for(const o of LIVRE)for(let p=o.i;p<o.i+o.a;p++)for(let q=o.j;q<o.j+o.b;q++)alvo.set(p+','+q,o);
- let x0=-87,x1=83,z0=-184,z1=20;
- for(const[k,v]of alvo){const[p,q]=k.split(',').map(Number),w=XE[p+1]-XE[p],d=ZE[q+1]-ZE[q],pl=new THREE.Mesh(new THREE.PlaneGeometry(w-2.5,d-2.5),m);pl.rotation.x=-Math.PI/2;pl.position.set(XE[p]+w/2,t?.3:18,ZE[q]+d/2);pl.userData=v;marcas.add(pl);x0=Math.min(x0,XE[p]);x1=Math.max(x1,XE[p+1]);z0=Math.min(z0,ZE[q]);z1=Math.max(z1,ZE[q+1])}
- cena.add(marcas);MAPA={t,marcas,cx:(x0+x1)/2,cz:(z0+z1)/2,w:x1-x0,d:z1-z0};
- ceuMapa(true);$('mapa').style.display='';$('mapatxt').textContent=!alvo.size?'Não há mais lugar livre para essa obra.':t?`${item(t)[1]}: toque num quadrado dourado.`:'Toque na obra que você quer remover.';$('aviso').style.display='none'}
-function fecharMapa(){if(!MAPA)return;cena.remove(MAPA.marcas);MAPA.marcas.children.forEach(c=>c.geometry.dispose());MAPA=null;ceuMapa(false);$('mapa').style.display='none';cena.fog.near=100;cena.fog.far=380}
-/* no mapa o céu some e o fundo vira mar, sem o anel de nuvens nem a mira */
-function ceuMapa(sim){CEU.forEach(c=>c.visible=!sim);const m=$('mira');if(m)m.style.visibility=sim?'hidden':''}
-function camMapa(){const H=Math.max(MAPA.d/1.25,MAPA.w/(1.3*cam.aspect))+25;cena.fog.near=2000;cena.fog.far=3000;cena.background.set(0x2f7f9e);cam.position.set(MAPA.cx,H,MAPA.cz+H*.22);cam.lookAt(MAPA.cx,0,MAPA.cz+2)}
-function camSobre(){const o=SOBRE.ob,l=Math.max(o.x1-o.x0,o.z1-o.z0),k=(SOBRE.fim-performance.now())/5200;cam.position.set(o.c[0]+l*.35*(k-.5),l*.75,o.z1+l*.45);cam.lookAt(o.c[0],1,o.c[2]);if(k<=0)SOBRE=null}
-function mapaClique(){const h=raio.intersectObjects(MAPA.marcas.children,false)[0];if(!h)return;const v=h.object.userData,t=MAPA.t;
- if(t){fecharMapa();const o={t,i:v.i,j:v.j,n:0};const ob=criar(o,true);LIVRE.push(o);guardar();
-  Som.toca('invocar',.7);Som.toca('transforma',.6,.4);Som.toca('pedras',.5,.9);
-  /* mostra a obra sendo montada do alto; depois o construtor está na calçada dela, olhando para ela */
-  diante(ob);SOBRE={ob,fim:performance.now()+5200};
-  espiral(ob.c,(ob.x1-ob.x0)/3,2.2);aviso(`Terreno pronto. Responda no bloco ? para erguer: ${item(t)[1]}.`)}
- else{if(!podeRemover(v)){aviso('Remova primeiro as obras que ficam depois desta, para nenhuma ficar isolada no mar.');return}
-  fecharMapa();const ob=OBRAS.find(q=>q.o.i===v.i&&q.o.j===v.j);if(ob)remover(ob);LIVRE.splice(LIVRE.indexOf(v),1);guardar();Som.toca('pedras',.7);
-  if(!terra(J.x,J.z))Object.assign(J,{x:0,y:0,z:-64,vy:0});aviso('Obra removida.')}}
+/* sorteia uma obra que ainda não existe e o lugar livre mais perto do construtor */
+function escolher(){for(const c of mix(CATALOGO.filter(c=>!LIVRE.some(o=>o.t===c[0])))){const[t,,a,b]=c;let melhor=null,md=1e9;
+  for(let i=0;i<=NX-a;i++)for(let j=0;j<=NZ-b;j++)if(cabe(a,b,i,j)){const d=Math.hypot((XE[i]+XE[i+a])/2-J.x,(ZE[j]+ZE[j+b])/2-J.z)+Math.random()*12;if(d<md){md=d;melhor={t,i,j,n:0}}}
+  if(melhor)return melhor}return null}
+const completa=()=>CATALOGO.every(c=>LIVRE.some(o=>o.t===c[0]));
+let PROX=0;
+function proxima(){const o=escolher();if(!o)return;criar(o,true);LIVRE.push(o);guardar();Som.toca('brilho',.6);aviso('Há uma nova obra surpresa. Siga a seta até o bloco ?.')}
+function camSobre(){}
 function guardar(){S.livre=LIVRE.map(({t,i,j,n})=>n===undefined?{t,i,j}:{t,i,j,n});salvar()}
 /* para o professor conhecer a parte livre sem responder as 60 perguntas; não é salvo nem entra no painel */
 function demoLivre(){S={av:0,ano:'5',nome:'Professor',turma:'',demo:true,tempo:0,seguidos:0,f:NF,feitos:[],filaP:[],filaM:[],v2:true,erros:{},revisar:[],ok:{P:0,M:0},err:{P:0,M:0},livre:[]};entrar()}
@@ -185,7 +173,7 @@ function demoLivre(){S={av:0,ano:'5',nome:'Professor',turma:'',demo:true,tempo:0
 function geo(){const g=S.geo||(S.geo={fila:[],ok:0,err:0});g.fila=g.fila.filter(i=>CIDADE[i]);
  if(!g.fila.length){const ids=CIDADE.map((q,i)=>i).filter(i=>String(S.ano)!=='2'||CIDADE[i].n===1);g.fila=mix(ids)}return g}
 function perguntaObra(ob){desembarcar(true);soltar();const g=geo(),qi=g.fila[0],q=CIDADE[qi],total=partes(ob.o);travado=false;$('cartao').classList.remove('grande');
- $('cartao').innerHTML=`<h2>${item(ob.o.t)[1]}: parte ${ob.o.n+1} de ${total}</h2><small>${q.tema}</small><div class="ferr"><button class="bt2" id="ouvir">🔈 Ouvir</button><button class="bt2" id="letra">A+ Letra grande</button> <button class="bt2" id="dica">💡 Dica</button></div><div class="enun"></div><div id="ops"></div><p class="dicap" id="dicap" style="display:none"></p><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
+ $('cartao').innerHTML=`<h2>${ob.o.n?`${item(ob.o.t)[1]}: parte ${ob.o.n+1} de ${total}`:'Obra surpresa: acerte para descobrir'}</h2><small>${q.tema}</small><div class="ferr"><button class="bt2" id="ouvir">🔈 Ouvir</button><button class="bt2" id="letra">A+ Letra grande</button> <button class="bt2" id="dica">💡 Dica</button></div><div class="enun"></div><div id="ops"></div><p class="dicap" id="dicap" style="display:none"></p><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
  $('cartao').querySelector('.enun').textContent=q.p;$('fechar').onclick=fechar;
  const ordem=mix([q.c,...q.e]);$('dica').onclick=()=>{$('dicap').textContent='💡 '+q.d;$('dicap').style.display=''};$('letra').onclick=()=>$('cartao').classList.toggle('grande');
  if(window.speechSynthesis)$('ouvir').onclick=()=>falar(q.p+'. '+ordem.map((o,n)=>'Opção '+'ABCD'[n]+': '+o).join('. '));else $('ouvir').style.display='none';
@@ -198,11 +186,13 @@ function perguntaObra(ob){desembarcar(true);soltar();const g=geo(),qi=g.fila[0],
    $('ret').textContent='Ainda não. Dica: '+q.d+' O bloco trará outra pergunta.';$('acao').innerHTML='<button class="bt">Entendi</button>';$('acao').firstChild.onclick=fechar}};
   $('ops').appendChild(b)});
  aberto=performance.now();$('veu').classList.add('on')}
-function erguer(ob){ob.nova=ob.o.n;ob.t0=performance.now()/1000;ob.fim=false;
- ob.L.forEach(v=>{if(v.parte===ob.nova){v.atraso=.2+Math.random()*1.3;solidar(v);poe(ob,v,0)}});
- Som.toca('invocar',.7);Som.toca('transforma',.6,.4);Som.toca('pedras',.5,.9);espiral(ob.c,(ob.x1-ob.x0)/3,2.2);
- /* se alguém ficou dentro da parede nova, volta para a calçada */
+function erguer(ob){ob.nova=ob.o.n;ob.fim=false;const t=performance.now()/1000,V=ob.L.filter(v=>v.parte===ob.nova),n=V.length,esp=Math.min(.45,n*.006),med=k=>V.reduce((a,v)=>a+v[k],0)/n,c=[med('x'),med('y')+.6,med('z')];
+ const raio=Math.max(3.5,Math.min(12,Math.max(...V.map(v=>Math.hypot(v.x-c[0],v.z-c[2])))*.7)),fim=GIRO+esp+.4,q={x:ob.cubo.position.x,y:0,z:ob.cubo.position.z};
+ ob.anim=[...V].sort((a,b)=>a.y-b.y).map((v,k)=>{solidar(v);livrePeca(ob,v,0,-50,0,0);return{v,t0:t+(k%25)*.02,dur:GIRO-(k%25)*.02,c,r:raio*(.45+Math.random()*.65),ang:Math.random()*6.28,h:(Math.random()-.35)*4,espera:n>1?k/(n-1)*esp:0,voo:false}});
+ espiral(c,raio*1.25,GIRO);for(let k=0;k<90;k++)faisca(q.x,1.2,q.z,6);
+ magia(pronta_(ob.o)?4:0,{v:V},q,fim);
+ /* se alguém ficou dentro da parede nova, volta para a rua */
  if(bate(J.x,J.y+.05,J.z))diante(ob);
- aviso(pronta_(ob.o)?`Obra concluída: ${item(ob.o.t)[1]}!`:`Parte ${ob.o.n} de ${partes(ob.o)} montada.`)}
+ const nome=item(ob.o.t)[1];aviso(pronta_(ob.o)?`Obra concluída: ${nome}!`:ob.nova===1?`Surpresa: você está construindo ${nome}!`:`Parte ${ob.o.n} de ${partes(ob.o)} montada.`)}
 /* na rua, de frente para o bloco ? e para a obra */
-function diante(ob){Object.assign(J,{x:(ob.x0+ob.x1)/2-5.4,z:ob.z1-.6,y:0,vy:0,pit:.02});J.yaw=Math.atan2(J.x-(ob.cubo.position.x+1.4),J.z-(ob.cubo.position.z-4))}
+function diante(ob){const[x,z,nx,nz]=ponto(ob);Object.assign(J,{x:x+nx*2.3,z:z+nz*2.3,y:0,vy:0,pit:.02,yaw:Math.atan2(nx,nz)})}

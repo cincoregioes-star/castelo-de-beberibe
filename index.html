@@ -86,7 +86,6 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 .cert{width:100%;border-radius:8px}
 #missao{position:absolute;left:8px;top:80px;max-width:min(70vw,460px);font-weight:700;color:#ffe9a8;font-size:14px;pointer-events:none}
 #folha{display:none}
-#mapa{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;font-weight:700;color:#ffe9a8}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}.cat button{display:flex;flex-direction:column;gap:2px;justify-content:center;min-height:62px;border:2px solid #d9c99a;background:#fff;border-radius:12px;cursor:pointer;font-size:14px;color:#14303f}.cat small{font-size:11px;color:#6b5a48}
 @media print{body.imprimindo>*{display:none!important}body.imprimindo>#folha{display:block!important}#folha img{width:100%}}
 @media print{body{background:#fff}#prof nav,#prof .filtros,#prof header button{display:none}th{color:#000;background:#eee}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -128,12 +127,11 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <div id="hud">
 <div class="caixa quem"><img id="face" alt=""><div><b id="qn"></b><br><span id="placar"></span></div></div>
 <div class="caixa obra"><b id="fn"></b><div class="barra"><i id="prog"></i></div></div>
-<div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="construir" onclick="catalogo()" style="display:none">🏗 Construir</button> <button class="bt2" id="selos" onclick="album()">Selos</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" id="voar">Voar</button> <button class="bt2" id="coche" style="display:none">Carruagem</button> <button class="bt2" id="passeio" style="display:none">Passeio</button> <button class="bt2" onclick="sair()">Início</button></div>
+<div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="selos" onclick="album()">Selos</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" id="voar">Voar</button> <button class="bt2" id="coche" style="display:none">Carruagem</button> <button class="bt2" id="passeio" style="display:none">Passeio</button> <button class="bt2" onclick="sair()">Início</button></div>
 </div>
 <div id="painel" class="caixa"><button class="bt2" id="menos" aria-label="Abaixar">−</button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><button class="bt2" id="mais" aria-label="Aumentar">+</button><b id="volnum"></b><button class="bt2" id="mudo">Desligar som</button></div>
 <div id="guia"><img id="seta" data-img="seta.webp" alt=""><span class="caixa" id="dist"></span></div>
 <div id="aviso" class="caixa"></div>
-<div id="mapa" class="caixa" style="display:none"><span id="mapatxt"></span> <button class="bt2" onclick="fecharMapa()">Cancelar</button></div>
 <div id="missao" class="caixa" style="display:none"></div>
 <img id="boleia" data-img="boleia.webp" alt="">
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
@@ -177,7 +175,7 @@ addEventListener('pagehide',()=>{if(S)salvar()});
 const ler=()=>{try{return JSON.parse(localStorage.getItem('castelo3d'))}catch(e){return null}};
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function ir(id){document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on',t.id===id));$('jogo').classList.remove('on');scrollTo(0,0)}
-function sair(){fecharMapa();SOBRE=null;desembarcar(true);ativo=false;Som.calar();ir('t0');if(S&&S.demo)S=ler();botaoContinuar()}
+function sair(){SOBRE=null;desembarcar(true);ativo=false;Som.calar();ir('t0');if(S&&S.demo)S=ler();botaoContinuar()}
 function botaoContinuar(){$('cont').style.display=S?'':'none';if(S)$('cont').textContent=S.f>=NF?'Continuar: reconstrução livre':'Continuar minha obra'}
 AV.forEach((n,i)=>{const b=document.createElement('button');b.className='av';b.innerHTML=`<img src="${URLI('avatar'+i+'.jpg')}" alt="${n}">`;b.onclick=()=>{sel.av=i;marca('.av',b)};$('avs').appendChild(b)});
 document.querySelectorAll('.ano').forEach(b=>b.onclick=()=>{sel.ano=b.dataset.a;marca('.ano',b)});
@@ -623,7 +621,7 @@ function raioX(on){RX=on;for(const t of['asfalto','calcada','ciclovia','branca',
  $('raio').textContent=on?'Fechar Raio-X':'Raio-X da rua';if(on)aviso(S.f<1?'Ainda não há nada enterrado.':'Azul: água. Marrom: esgoto. Cinza: drenagem. Amarelo: cabos.')}
 const raio=new THREE.Raycaster(),m2=new THREE.Vector2();
 function clicar(px,py){if(!ativo||ocupado)return;m2.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);raio.setFromCamera(m2,cam);
- if(MAPA){mapaClique();return}
+ 
  if(SOBRE){SOBRE=null;return}
  const ob=atual();if(ob&&ob.cubo.visible){const q=raio.intersectObject(ob.cubo,false)[0];if(q){if(BOLEIA)return aviso('Desça da carruagem para abrir o bloco.');if(VOO)return aviso('Pouse para abrir o bloco: 2 toques no espaço.');if(q.distance>12)return aviso('Chegue mais perto do bloco.');Som.toca('abrir',.8);return perguntaObra(ob)}}
  const h=raio.intersectObjects(CUBOS.filter(c=>c.visible),false)[0];
@@ -657,7 +655,7 @@ function entrar(){migrar();document.querySelectorAll('.tela').forEach(t=>t.class
  for(let f=0;f<S.f;f++)for(let k=0;k<5;k++)montar(f*5+k,false);S.feitos.forEach(k=>montar(S.f*5+k,false));
  livreCarregar();fimVoo();desembarcar(true);Object.assign(J,{x:0,y:0,z:13,yaw:0,pit:.05,vy:0});if(S.f>=5)J.z=-50;
  $('face').src=URLI('avatar'+S.av+'.jpg');orbita=null;ocupado=false;ativo=true;soltar();topo();cubos();$('veu').classList.remove('on');
- aviso(S.f>=NF?'Toque em Construir para ampliar a cidade.':'Ande até um bloco ? e clique nele. A seta amarela mostra o caminho.');if(S.f>=NF&&!S.avisoLivre)avisoLivre();if(S.f===5&&S.feitos.length===5)concluir();else if(S.feitos.length===5)concluir()}
+ aviso(S.f>=NF?'Siga a seta até o próximo bloco ?.':'Ande até um bloco ? e clique nele. A seta amarela mostra o caminho.');if(S.f>=NF&&!S.avisoLivre)avisoLivre();if(S.f===5&&S.feitos.length===5)concluir();else if(S.feitos.length===5)concluir()}
 function pergunta(k){desembarcar(true);const final=k<0,f=Math.min(S.f,NF-1),i=final?0:k%5;soltar();
  const par=(S.ok.P+S.ok.M+S.err.P+S.err.M)%2;let fila=par?S.filaM:S.filaP;if(!fila.length)fila=par?S.filaP:S.filaM;const rev=S.revisar.find(r=>r.em<=respondidas()),qi=rev?rev.qi:fila[0],hab=HAB[HABQ[S.ano][qi]];const q=BANCO[S.ano][qi];const[m,txt,certa]=q;travado=false;
  $('cartao').innerHTML=`<h2>${final?'Revisão final':FASES[f].pecas[i]}</h2><small>${m==='P'?'Língua Portuguesa':'Matemática'}</small>${rev?'<p><b>🔁 Revisão:</b> você já errou esta mais de 2 vezes. Acerte de novo para gravar.</p>':''}<div class="ferr"><button class="bt2" id="ouvir">🔈 Ouvir</button><button class="bt2" id="letra">A+ Letra grande</button> <button class="bt2" id="dica">💡 Dica</button></div><div class="enun"></div><div id="ops"></div><p class="dicap" id="dicap" style="display:none"></p><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
@@ -753,12 +751,12 @@ function cavalgar(dt,t){const B=BOLEIA;
 /* ===================== LAÇO ===================== */
 let ant=0,progCeu=0,proxPassaro=0;
 function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.05,t-ant);ant=t;if(!ativo)return;
- const parado=$('veu').classList.contains('on');let olho=0;if(!parado&&!orbita&&!MAPA&&!SOBRE){if(BOLEIA)olho=cavalgar(dt,t);else andar(dt)}
+ const parado=$('veu').classList.contains('on');let olho=0;if(!parado&&!orbita&&!SOBRE){if(BOLEIA)olho=cavalgar(dt,t);else andar(dt)}
  {const pronto=S.f>=8;GENTE.forEach(g=>g.visible=pronto);BRASOES.forEach(g=>g.visible=pronto);COCHE.visible=pronto&&!BOLEIA;$('coche').style.display=pronto&&!orbita?'':'none'}
  animar(t,dt);fxAnimar(t,dt);npcQuadro(t);livreQuadro(t,dt);
  if(OLHAR&&!orbita){if(t>OLHAR.ate)OLHAR=null;else{let d=OLHAR.yaw-J.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const k=Math.min(1,dt*3.5);J.yaw+=d*k;J.pit+=(OLHAR.pit-J.pit)*k}}
  if(orbita){const a=(t-orbita.t0)*.22;cam.position.set(Math.sin(a)*100,58,-92+Math.cos(a)*100);cam.lookAt(0,4,-100)}
- else if(MAPA)camMapa();
+ 
  else if(SOBRE)camSobre();
  else{cam.position.set(J.x,BOLEIA?(olho||3.1):camera3(dt),J.z);cam.rotation.set(J.pit,J.yaw,0)}
  if(TREMOR>0){TREMOR=Math.max(0,TREMOR-dt);const k=TREMOR*.22;cam.position.x+=(Math.random()-.5)*k;cam.position.y+=(Math.random()-.5)*k}
@@ -778,13 +776,15 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  AGUA.material.map.offset.set(t*.03,Math.sin(t*.4)*.2);
  /* guia */
  let perto=null,md=1e9;const emObra=atual();if(emObra&&emObra.cubo.visible){perto=emObra.cubo;md=Math.hypot(perto.position.x-J.x,perto.position.z-J.z)}CUBOS.forEach(c=>{if(!c.visible)return;const d=Math.hypot(c.position.x-J.x,c.position.z-J.z);if(d<md){md=d;perto=c}});
+ /* sem bloco ? por perto do que fazer, a seta continua servindo de bússola */
+ let rumo=null;if(!perto&&!(livreOn()&&!completa())){rumo=rumoLivre();perto={position:rumo,userData:{}};md=Math.hypot(rumo.x-J.x,rumo.z-J.z)}
  $('guia').style.display=perto&&!orbita&&!BOLEIA?'':'none';
- if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=perto.userData.obra?item(perto.userData.obra.o.t)[1]:FASES[S.f].pecas[perto.userData.i%5];if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent='Vai construir: '+obra;$('dist').appendChild(sm)}}}
+ if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=rumo?(md<4?rumo.perto:`${rumo.nome} a ${Math.round(md)} m`):md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=rumo?rumo.sub:perto.userData.obra&&!perto.userData.obra.o.n?'Descubra o que vai ser':'Vai construir: '+(perto.userData.obra?item(perto.userData.obra.o.t)[1]:FASES[S.f].pecas[perto.userData.i%5]);if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent=obra;$('dist').appendChild(sm)}}}
  R.render(cena,cam)}
 S=ler();botaoContinuar();
 revelar(document.querySelector('#t0 h1'));
 </script>
 <script src="perguntas2.js?v=dbf341aa"></script>
-<script src="moradores.js?v=b845b776"></script>
+<script src="moradores.js?v=ac249886"></script>
 <script src="cidade.js?v=c84d55b9"></script>
-<script src="livre.js?v=d02665fa"></script></body></html>
+<script src="livre.js?v=13e542b6"></script></body></html>
