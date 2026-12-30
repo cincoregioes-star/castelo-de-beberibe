@@ -22,3 +22,11 @@ Os dados ficam só no aparelho em que o aluno jogou. Para juntar vários aparelh
 - **Dez moradores** voltam conforme a cidade é reconstruída e pedem missões: um desafio prático e, em várias, uma entrega.
 - **Selos** por área e **certificado** com o nome do aluno (a partir do castelo pronto).
 
+
+## Sorteio das perguntas
+- Cerca de 300 perguntas por ano (2º, 5º e 9º). Cada aluno recebe um conjunto e uma ordem próprios, com as alternativas embaralhadas.
+- No mesmo computador, saem primeiro as perguntas menos usadas.
+
+## Reconstrução livre
+- Depois das 60 perguntas avaliadas, a cidade vira uma ilha e o aluno amplia sobre o mar (estádio, shopping, porto, aeroporto e outras). Não vale nota.
+- O painel do professor tem o botão "Testar a reconstrução livre".

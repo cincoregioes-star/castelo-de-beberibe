@@ -111,7 +111,7 @@ function fichaAluno(a){const erros=a.resp.filter(x=>!x.ok).slice(-12).reverse(),
 function pnDesenhar(){const d=pnDados(),turmas=[...new Set(Object.values(d.r.alunos).map(a=>a.turma).filter(Boolean))].sort();
  const sel=(id,v,ops)=>`<select id="${id}" aria-label="${ops[0][1]}">${ops.map(([k,t])=>`<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
  const P=document.getElementById('prof');
- P.innerHTML=`<header><h1>Painel do professor</h1><button class="bt2" data-ac="sair">Voltar ao jogo</button></header>
+ P.innerHTML=`<header><h1>Painel do professor</h1><button class="bt2" onclick="demoLivre()">Testar a reconstrução livre</button> <button class="bt2" data-ac="sair">Voltar ao jogo</button></header>
  <div class="filtros">${sel('fturma',PN.turma,[['','Todas as turmas'],...turmas.map(t=>[t,t])])}${sel('fano',PN.ano,[['','Todos os anos'],['2','2º ano'],['5','5º ano'],['9','9º ano']])}${sel('fmat',PN.mat,[['','As duas matérias'],['P','Português'],['M','Matemática']])}${sel('fdias',PN.dias,[[0,'Todo o período'],[1,'Últimas 24 horas'],[7,'Últimos 7 dias'],[30,'Últimos 30 dias']])}</div>
  <nav>${Object.entries(ABAS).map(([k,t])=>`<button class="${PN.aba===k?'on':''}" data-aba="${k}">${t}</button>`).join('')}</nav>
  <main>${VISTA[PN.aba](d)}</main>`;
