@@ -79,6 +79,14 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 .palco{position:relative;overflow:hidden;background:radial-gradient(ellipse,#1c3f55,#0b1a24);border-radius:14px;padding:26px 8px;margin:4px 0 10px}
 .palco img{position:absolute;left:50%;top:50%;mix-blend-mode:screen;pointer-events:none}
 .palco h1,.palco h2{color:#ffd35a!important;margin:0;position:relative;z-index:1;text-shadow:0 0 14px #000,0 3px 0 #6b3b00}
+.retrato{float:right;height:150px;margin:0 0 6px 10px}#cartao a.bt{display:inline-block;text-decoration:none;text-align:center}
+.expl{background:#fff;border-left:5px solid #2e9e4f;border-radius:10px;padding:10px 12px;font-weight:700}.dicap{background:#fff3c4;border-radius:10px;padding:8px 12px}
+.selos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0}
+.selo{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}.selo img{width:78px}.selo.falta img{filter:grayscale(1) brightness(.75);opacity:.45}.selo small{font-size:11px;max-width:100%;overflow-wrap:anywhere}
+.cert{width:100%;border-radius:8px}
+#missao{position:absolute;left:8px;top:80px;max-width:min(70vw,460px);font-weight:700;color:#ffe9a8;font-size:14px;pointer-events:none}
+#folha{display:none}
+@media print{body.imprimindo>*{display:none!important}body.imprimindo>#folha{display:block!important}#folha img{width:100%}}
 @media print{body{background:#fff}#prof nav,#prof .filtros,#prof header button{display:none}th{color:#000;background:#eee}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 
@@ -118,11 +126,12 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <div id="hud">
 <div class="caixa quem"><img id="face" alt=""><div><b id="qn"></b><br><span id="placar"></span></div></div>
 <div class="caixa obra"><b id="fn"></b><div class="barra"><i id="prog"></i></div></div>
-<div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" id="voar">Voar</button> <button class="bt2" id="coche" style="display:none">Carruagem</button> <button class="bt2" id="passeio" style="display:none">Passeio</button> <button class="bt2" onclick="sair()">Início</button></div>
+<div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="selos" onclick="album()">Selos</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" id="voar">Voar</button> <button class="bt2" id="coche" style="display:none">Carruagem</button> <button class="bt2" id="passeio" style="display:none">Passeio</button> <button class="bt2" onclick="sair()">Início</button></div>
 </div>
 <div id="painel" class="caixa"><button class="bt2" id="menos" aria-label="Abaixar">−</button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><button class="bt2" id="mais" aria-label="Aumentar">+</button><b id="volnum"></b><button class="bt2" id="mudo">Desligar som</button></div>
 <div id="guia"><img id="seta" data-img="seta.webp" alt=""><span class="caixa" id="dist"></span></div>
 <div id="aviso" class="caixa"></div>
+<div id="missao" class="caixa" style="display:none"></div>
 <img id="boleia" data-img="boleia.webp" alt="">
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
 <button id="pular">Pular</button>
@@ -132,6 +141,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 
 <script src="three.min.js"></script>
 <script src="perguntas.js"></script>
+<script src="explica.js"></script>
 <script src="painel.js"></script>
 <script>
 const URLI=n=>window.DADOS?DADOS[n]:'img/'+n;
@@ -504,7 +514,7 @@ function montarCena(fixo){
   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(7,1.31),new THREE.MeshBasicMaterial({map:tx}));
   /* prefeitura: acima das colunas; igreja: ao lado da torre; áreas abertas: sobre dois postes (criados com a obra) */
   m.position.set(x+w/2,h?3.6:2.6,h?z+d+.12:z+d+.4);/* na frente das colunas */if(n===10){m.position.y=5.75;m.position.z=z+d+1.85}if(n===11){m.position.y=4.7;m.position.z=z+d+1.25}if(n===7)m.position.z=z+d+.4;if(n===17)m.scale.set(.7,.7,1);if(n===16){m.scale.set(.75,.75,1);m.position.x=x+2.8}m.visible=false;cena.add(m);return m});
- povoar();
+ povoar();povoarNPC();
  ['coluna','onda','estrela','redemoinho','fagulha'].forEach(fxTex);
  FAISCAS=[];FX=[];ESPIRAL=[];TREMOR=0;OLHAR=null;RAIOS=0;
 }
@@ -610,7 +620,7 @@ function raioX(on){RX=on;for(const t of['asfalto','calcada','ciclovia','branca',
 const raio=new THREE.Raycaster(),m2=new THREE.Vector2();
 function clicar(px,py){if(!ativo||ocupado)return;m2.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);raio.setFromCamera(m2,cam);
  const h=raio.intersectObjects(CUBOS.filter(c=>c.visible),false)[0];
- if(!h){const p=raio.intersectObjects([...GENTE,COCHE].filter(c=>c.visible),false)[0];if(p&&p.distance<14){if(p.object.userData.coche)embarcar();else{Som.toca('clique',.7);aviso(p.object.userData.fala)}}return}
+ if(!h){const p=raio.intersectObjects([...GENTE,COCHE,...NPCS.map(n=>n.sp)].filter(c=>c.visible),false)[0];if(p&&p.distance<14){if(p.object.userData.coche)embarcar();else if(p.object.userData.npc!==undefined)falarCom(p.object.userData.npc);else{Som.toca('clique',.7);aviso(p.object.userData.fala)}}return}
  if(BOLEIA){aviso('Desça da carruagem para abrir o bloco.');return}
  if(VOO)return aviso('Pouse para abrir o bloco: 2 toques no espaço.');if(h.distance>12)return aviso('Chegue mais perto do bloco.');Som.toca('abrir',.8);pergunta(h.object.userData.i)}
 
@@ -643,15 +653,17 @@ function entrar(){migrar();document.querySelectorAll('.tela').forEach(t=>t.class
  aviso('Ande até um bloco ? e clique nele. A seta amarela mostra o caminho.');if(S.f===5&&S.feitos.length===5)concluir();else if(S.feitos.length===5)concluir()}
 function pergunta(k){desembarcar(true);const final=k<0,f=Math.min(S.f,NF-1),i=final?0:k%5;soltar();
  const par=(S.ok.P+S.ok.M+S.err.P+S.err.M)%2;let fila=par?S.filaM:S.filaP;if(!fila.length)fila=par?S.filaP:S.filaM;const rev=S.revisar.find(r=>r.em<=respondidas()),qi=rev?rev.qi:fila[0],hab=HAB[HABQ[S.ano][qi]];const q=BANCO[S.ano][qi];const[m,txt,certa]=q;travado=false;
- $('cartao').innerHTML=`<h2>${final?'Revisão final':FASES[f].pecas[i]}</h2><small>${m==='P'?'Língua Portuguesa':'Matemática'}</small>${rev?'<p><b>🔁 Revisão:</b> você já errou esta mais de 2 vezes. Acerte de novo para gravar.</p>':''}<div class="ferr"><button class="bt2" id="ouvir">🔈 Ouvir</button><button class="bt2" id="letra">A+ Letra grande</button></div><div class="enun"></div><div id="ops"></div><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
+ $('cartao').innerHTML=`<h2>${final?'Revisão final':FASES[f].pecas[i]}</h2><small>${m==='P'?'Língua Portuguesa':'Matemática'}</small>${rev?'<p><b>🔁 Revisão:</b> você já errou esta mais de 2 vezes. Acerte de novo para gravar.</p>':''}<div class="ferr"><button class="bt2" id="ouvir">🔈 Ouvir</button><button class="bt2" id="letra">A+ Letra grande</button> <button class="bt2" id="dica">💡 Dica</button></div><div class="enun"></div><div id="ops"></div><p class="dicap" id="dicap" style="display:none"></p><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
  $('cartao').querySelector('.enun').textContent=txt;$('fechar').onclick=fechar;
- const ordem=mix(q.slice(2));$('letra').onclick=()=>$('cartao').classList.toggle('grande');
+ const ordem=mix(q.slice(2)),[explica,dica]=EXPLICA[S.ano][qi].split('|');$('dica').onclick=()=>{$('dicap').textContent='💡 '+dica;$('dicap').style.display=''};$('letra').onclick=()=>$('cartao').classList.toggle('grande');
  if(window.speechSynthesis)$('ouvir').onclick=()=>falar(txt+'. '+ordem.map((o,n)=>'Opção '+'ABCD'[n]+': '+o).join('. '));else $('ouvir').style.display='none';
  ordem.forEach((o,n)=>{const b=document.createElement('button');b.className='op';b.textContent='ABCD'[n]+') '+o;b.onclick=()=>{
   if(travado||performance.now()-aberto<450)return;travado=true;if(rev)S.revisar.splice(S.revisar.indexOf(rev),1);else fila.shift();calarVoz();REG.resposta(S,qi,o===certa,(performance.now()-aberto)/1000,q.indexOf(o,2)-2);
-  if(o===certa){b.classList.add('ok');Som.toca('certo',.9);S.ok[m]++;S.seguidos=0;const fixar=!rev&&(S.erros[qi]||0)>2;if(fixar)S.revisar.push({qi,em:respondidas()+3});if(!final)S.feitos.push(i);salvar();ocupado=true;$('ret').textContent=rev||fixar?`Isso! Grave a resposta: ${certa}`+(fixar?' Ela vai voltar daqui a pouco.':''):'Certo! Os blocos estão se juntando…';$('acao').innerHTML='';setTimeout(()=>{fechar();if(final){ocupado=false;topo();fimDaObra()}else construir(k)},rev||fixar?3200:900)}
+  if(o===certa){b.classList.add('ok');Som.toca('certo',.9);S.ok[m]++;S.seguidos=0;const fixar=!rev&&(S.erros[qi]||0)>2;if(fixar)S.revisar.push({qi,em:respondidas()+3});if(!final)S.feitos.push(i);salvar();ocupado=true;$('ret').textContent=rev||fixar?`Isso! Grave a resposta: ${certa}`+(fixar?' Ela vai voltar daqui a pouco.':''):'Certo!';$('dicap').style.display='none';$('dica').style.display='none';
+   const ex=document.createElement('p');ex.className='expl';ex.textContent='Por quê? '+explica;$('ret').after(ex);
+   $('acao').innerHTML='<button class="bt" id="segue">Continuar</button>';$('segue').onclick=()=>{$('segue').onclick=null;fechar();if(final){ocupado=false;topo();fimDaObra()}else construir(k)};$('segue').scrollIntoView({block:'nearest'})}
   else{b.classList.add('no');Som.toca('erro',.8);S.err[m]++;S.seguidos=(S.seguidos||0)+1;S.erros[qi]=(S.erros[qi]||0)+1;if(rev)S.revisar.push({qi,em:respondidas()+3});else fila.push(qi);salvar();$('cartao').classList.add('treme');setTimeout(()=>$('cartao').classList.remove('treme'),900);
-   $('ret').textContent='Ainda não. Dica de '+hab[0].toLowerCase()+': '+hab[1]+' O bloco trará outra pergunta.';
+   $('dica').style.display='none';$('dicap').style.display='none';$('ret').textContent='Ainda não. Dica: '+dica+' O bloco trará outra pergunta.';
    $('acao').innerHTML='<button class="bt">Entendi</button>';$('acao').firstChild.onclick=()=>{fechar();topo();if(final)pergunta(-1)}}};
   $('ops').appendChild(b)});
  aberto=performance.now();$('veu').classList.add('on');
@@ -679,10 +691,12 @@ function revelar(el){if(!el||!el.animate)return;const palco=document.createEleme
  Som.toca('invocar',.5);Som.toca('brilho',.7,D/1000*.8)}
 function concluir(){ocupado=true;soltar();const f=S.f;Som.toca('fase',.9);
  $('cartao').innerHTML=`<h2>Fase concluída!</h2><p><b>${FASES[f].n}</b> está pronta.</p>${f===1||f===2?`<img class="arte" src="${URLI('subsolo.jpg')}" alt="Corte da rua com cabos, água, esgoto e drenagem"><p>Debaixo da rua: <b>cabos</b> em dutos, <b>água potável</b> (azul), <b>esgoto</b> (marrom) e a <b>galeria de drenagem</b> da chuva. Assim a cidade não alaga e não há fios caindo. Use o botão <b>Raio-X da rua</b> para conferir.</p>`:''}${f===4?'<p>Siga para o norte: é hora do castelo.</p>':''}${f===5?'<p>Suba a escadaria e atravesse o portão.</p>':''}${f===7?'<p><b>O castelo está de pé!</b> Entre e suba os três andares, converse com os moradores e passeie na <b>carruagem real</b>. Agora a cidade em volta dele precisa de escolas, saúde, segurança, serviços e lazer. Voe (2 toques no espaço) para achar as ruínas.</p>':''}<button class="bt" id="prox">${f<NF-1?'Próxima fase':'Ver a cidade'}</button>`;
+ if(f===7)botao('Ver meu certificado',()=>{S.f++;S.feitos=[];salvar();topo();cubos();ocupado=false;certificado()},'bt2');
  $('veu').classList.add('on');revelar($('cartao').querySelector('h2'));$('prox').onclick=()=>{fechar();ocupado=false;S.f++;S.feitos=[];salvar();topo();cubos();if(S.f===NF)fimDaObra();else aviso('Nova fase: '+FASES[S.f].n+'. Siga a seta.')}}
 function vitoria(){desembarcar(true);fimVoo();orbita={t0:performance.now()/1000};ocupado=true;Som.toca('vitoria',1);Som.toca('torcida',.8,.8);
  setTimeout(()=>{if(!ativo)return;const t=k=>`${S.ok[k]} de ${S.ok[k]+S.err[k]}`;
- $('cartao').innerHTML=`<h2>A cidade renasceu!</h2><p>Parabéns, <span id="pn"></span>! Você ergueu o grande castelo e toda a cidade.</p><p>Português: <b>${t('P')}</b> respostas certas.<br>Matemática: <b>${t('M')}</b> respostas certas.</p><button class="bt" id="passear">Passear pela cidade</button> <button class="bt" id="outra">Jogar de novo</button>`;
+ $('cartao').innerHTML=`<h2>A cidade renasceu!</h2><p>Parabéns, <span id="pn"></span>! Você ergueu o grande castelo e toda a cidade.</p><p>Português: <b>${t('P')}</b> respostas certas.<br>Matemática: <b>${t('M')}</b> respostas certas.</p><button class="bt" id="passear">Passear pela cidade</button> <button class="bt" id="vercert">Meu certificado</button> <button class="bt" id="outra">Jogar de novo</button>`;
+ $('vercert').onclick=()=>{fechar();orbita=null;ocupado=false;Object.assign(J,{x:0,y:0,z:-52,yaw:0,pit:.3,vy:0});certificado()};
  $('pn').textContent=S.nome;$('veu').classList.add('on');revelar($('cartao').querySelector('h2'));$('passear').onclick=()=>{fechar();orbita=null;ocupado=false;Object.assign(J,{x:0,y:0,z:-52,yaw:0,pit:.3,vy:0});aviso('A cidade é sua. Explore à vontade.')};$('outra').onclick=()=>{fechar();ativo=false;Som.calar();ir('t2')}},11000)}
 
 /* ===================== MORADORES E CARRUAGEM ===================== */
@@ -734,7 +748,7 @@ let ant=0,progCeu=0,proxPassaro=0;
 function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.05,t-ant);ant=t;if(!ativo)return;
  const parado=$('veu').classList.contains('on');let olho=0;if(!parado&&!orbita){if(BOLEIA)olho=cavalgar(dt,t);else andar(dt)}
  {const pronto=S.f>=8;GENTE.forEach(g=>g.visible=pronto);BRASOES.forEach(g=>g.visible=pronto);COCHE.visible=pronto&&!BOLEIA;$('coche').style.display=pronto&&!orbita?'':'none'}
- animar(t,dt);fxAnimar(t,dt);
+ animar(t,dt);fxAnimar(t,dt);npcQuadro(t);
  if(OLHAR&&!orbita){if(t>OLHAR.ate)OLHAR=null;else{let d=OLHAR.yaw-J.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const k=Math.min(1,dt*3.5);J.yaw+=d*k;J.pit+=(OLHAR.pit-J.pit)*k}}
  if(orbita){const a=(t-orbita.t0)*.22;cam.position.set(Math.sin(a)*100,58,-92+Math.cos(a)*100);cam.lookAt(0,4,-100)}
  else{cam.position.set(J.x,BOLEIA?(olho||3.1):camera3(dt),J.z);cam.rotation.set(J.pit,J.yaw,0)}
@@ -760,4 +774,5 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  R.render(cena,cam)}
 S=ler();if(S&&S.f<NF)$('cont').style.display='';
 revelar(document.querySelector('#t0 h1'));
-</script></body></html>
+</script>
+<script src="moradores.js"></script></body></html>

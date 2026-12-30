@@ -16,3 +16,9 @@ As questões são originais, no estilo SPAECE; não são itens oficiais.
 Botão na tela inicial, protegido por um PIN de 4 números criado no primeiro acesso. Mostra visão geral, habilidades, alunos, questões com mais erro e plano de ação, e exporta planilhas.
 
 Os dados ficam só no aparelho em que o aluno jogou. Para juntar vários aparelhos, exporte o arquivo de cada um e importe todos no computador do professor.
+
+## Aprender, ajudar e ganhar selos
+- Cada pergunta tem **dica** antes da resposta e **explicação** depois do acerto.
+- **Dez moradores** voltam conforme a cidade é reconstruída e pedem missões: um desafio prático e, em várias, uma entrega.
+- **Selos** por área e **certificado** com o nome do aluno (a partir do castelo pronto).
+
