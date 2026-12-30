@@ -29,4 +29,5 @@ Os dados ficam só no aparelho em que o aluno jogou. Para juntar vários aparelh
 
 ## Reconstrução livre
 - Depois das 60 perguntas avaliadas, a cidade vira uma ilha. A seta leva até o próximo bloco ?, cada obra é uma surpresa e é erguida em partes, com redemoinho mágico, respondendo sobre Beberibe, Ceará e Brasil. Não vale nota.
+- A primeira obra é o Grande Castelo, erguido em 100 etapas: 4 andares com salões e quartos, móveis, sofás e cadeiras para sentar (botão Sentar ou tecla C), escadas, terraço, torres e mirante.
 - O painel do professor tem o botão "Testar a reconstrução livre".

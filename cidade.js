@@ -90,5 +90,65 @@ const CIDADE=`
 2|Cidadania|Separar papel, plástico, metal e vidro é importante para:|facilitar a reciclagem|aumentar o volume do lixo|queimar tudo junto|entupir menos as torneiras|Materiais separados voltam a virar produtos.|Pense no destino depois da coleta.
 2|Cidadania|Qual número atende urgências médicas pelo SAMU?|192|190|181|156|O SAMU atende no 192.|É um número antes do dos bombeiros.
 2|Cidadania|Saneamento básico inclui água tratada, coleta de lixo, drenagem e:|coleta e tratamento de esgoto|transmissão do sinal de televisão|iluminação de estádios de futebol|transporte de passageiros de avião|O esgoto tratado protege a saúde e os rios.|Pense no que sai pelos canos da casa.
-2|Cidadania|O sistema público de saúde do Brasil é o:|SUS|ECA|CEP|RG|SUS é o Sistema Único de Saúde.|A primeira letra é de Sistema.`
+2|Cidadania|O sistema público de saúde do Brasil é o:|SUS|ECA|CEP|RG|SUS é o Sistema Único de Saúde.|A primeira letra é de Sistema.
+1|Brasil|Quais cores aparecem na bandeira do Brasil?|verde, amarelo, azul e branco|vermelho, preto, rosa e cinza|laranja, roxo, preto e branco|vermelho, branco, preto e rosa|A bandeira tem verde, amarelo, azul e branco.|Duas delas estão na camisa da seleção.
+1|Brasil|Qual oceano banha o litoral do Brasil?|Atlântico|Pacífico|Índico|Ártico|Todo o litoral brasileiro é banhado pelo Atlântico.|É o oceano entre a América e a África.
+1|Brasil|Qual grande floresta fica na região Norte?|Floresta Amazônica|Mata dos Cocais|Mata de Araucárias|Mata Atlântica|A Amazônia é a maior floresta tropical do mundo.|O nome lembra o maior rio da região.
+1|Brasil|Quantas são as grandes regiões do Brasil?|cinco|três|sete|dez|Norte, Nordeste, Centro-Oeste, Sudeste e Sul.|Dá para contar nos dedos de uma mão.
+1|Brasil|Em qual região fica o Ceará?|Nordeste|Sul|Sudeste|Centro-Oeste|O Ceará é um dos nove estados do Nordeste.|Fica entre o norte e o leste do mapa.
+1|Ceará|Que embarcação a vela é muito usada por pescadores do Ceará?|jangada|submarino|transatlântico|balsa de carros|A jangada é símbolo do litoral cearense.|Sai para o mar a partir da praia.
+1|Ceará|Qual alimento feito de goma de mandioca é muito comum no Ceará?|tapioca|macarrão|pipoca|cuscuz de trigo|A tapioca é uma herança indígena.|Vai à chapa e pode levar coco.
+1|Ceará|Qual arte feita com fios é famosa no litoral cearense?|a renda|a escultura em gelo|o vitral|o origami|As rendeiras fazem renda de bilro e labirinto.|Pense nas almofadas com bilros.
+1|Ceará|Que ritmo com sanfona, zabumba e triângulo anima o Nordeste?|forró|tango|valsa|jazz|O forró anima as festas juninas.|É dançado no São João.
+1|Ceará|Qual destes animais é pescado no litoral do Ceará?|lagosta|pinguim|urso-polar|foca|A lagosta é importante para a pesca cearense.|Tem antenas compridas e casca dura.
+1|Ceará|De qual árvore vem a castanha muito produzida no Ceará?|cajueiro|macieira|videira|pessegueiro|A castanha é o fruto do cajueiro.|A parte suculenta vira suco e doce.
+1|Ceará|Como é chamada a vegetação típica do sertão cearense?|caatinga|tundra|taiga|pampa|A caatinga é adaptada à falta de chuva.|Tem cactos como o mandacaru.
+1|Ceará|Que árvore é o símbolo do Ceará?|carnaúba|pinheiro|seringueira|macieira|A carnaúba é a árvore símbolo do estado.|Dela se tira uma cera famosa.
+1|Beberibe|O que atrai muitos turistas a Beberibe?|praias e falésias|montanhas com neve|vulcões ativos|geleiras|O turismo de praia é forte em Beberibe.|Pense no litoral.
+1|Cidadania|Onde devemos jogar o lixo?|na lixeira|na rua|no mar|na calçada do vizinho|Lixo no lugar certo evita doenças e enchentes.|Existe um recipiente para isso.
+1|Cidadania|O que significa a luz vermelha do semáforo para os carros?|pare|siga|acelere|estacione|No vermelho os veículos param.|É a cor de alerta.
+1|Cidadania|Onde o pedestre deve atravessar a rua?|na faixa de pedestres|em qualquer curva|entre os carros parados|no meio do cruzamento sem olhar|A faixa torna a travessia mais segura.|São listras pintadas no chão.
+1|Cidadania|Fechar a torneira ao escovar os dentes ajuda a:|economizar água|gastar mais energia|sujar o rio|aumentar o lixo|A água precisa ser cuidada.|Pense no que sai da torneira.
+1|Cidadania|Qual número chama o Corpo de Bombeiros?|193|100|135|102|Os bombeiros atendem no 193.|Começa com 19.
+1|Cidadania|Na biblioteca, o mais adequado é:|falar baixo|gritar|correr entre as estantes|riscar os livros|O silêncio ajuda quem está lendo.|Pense em quem está estudando.
+1|Geografia|O desenho que mostra um lugar visto de cima é chamado de:|mapa|retrato|poema|recibo|O mapa representa o espaço visto de cima.|Usamos para achar caminhos.
+1|Geografia|De que lado o Sol nasce?|leste|oeste|sul|norte|O Sol nasce a leste e se põe a oeste.|Em Beberibe ele aparece do lado do mar.
+1|Geografia|Um pedaço de terra cercado de água por todos os lados é uma:|ilha|serra|planície|caverna|Ilha é terra cercada de água.|Sua cidade no jogo virou uma.
+1|Geografia|A água do mar é:|salgada|doce|sem gosto|gasosa|O mar tem muito sal dissolvido.|Lembre de um banho de praia.
+1|Geografia|Quando a chuva fica muito tempo sem chegar ao sertão, temos:|seca|enchente|nevasca|maremoto|A seca é um desafio antigo do sertão.|É falta de água.
+1|História|Antes da chegada dos portugueses, quem já vivia no Brasil?|os povos indígenas|os imigrantes japoneses|ninguém|os imigrantes italianos|Os povos indígenas viviam aqui há milhares de anos.|São os primeiros habitantes.
+1|História|Em que ano os portugueses chegaram ao Brasil?|1500|1822|1888|1960|A frota de Cabral chegou em abril de 1500.|Foi no começo da colonização.
+1|História|Quem é conhecido no Brasil como o Pai da Aviação?|Santos Dumont|Machado de Assis|Carlos Gomes|Oswaldo Cruz|Santos Dumont voou com o 14-Bis em 1906.|Criou o 14-Bis.
+2|História|Quem proclamou a Independência do Brasil?|Dom Pedro I|Dom Pedro II|Tiradentes|Santos Dumont|Dom Pedro I declarou a Independência em 1822.|Foi o primeiro imperador.
+2|História|Em que ano foi proclamada a República no Brasil?|1889|1500|1822|1930|A República começou em 15 de novembro de 1889.|Foi um ano depois do fim da escravidão.
+2|História|Qual lei aboliu a escravidão no Brasil em 1888?|Lei Áurea|Lei Eusébio de Queirós|Lei do Ventre Livre|Lei dos Sexagenários|A Lei Áurea foi assinada em 13 de maio de 1888.|O nome vem de ouro.
+2|Ceará|Qual escritor cearense escreveu o romance Iracema?|José de Alencar|Monteiro Lobato|Jorge Amado|Machado de Assis|Iracema foi publicado em 1865.|Há um teatro famoso em Fortaleza com o nome dele.
+2|Ceará|Qual escritora cearense escreveu O Quinze?|Rachel de Queiroz|Cecília Meireles|Clarice Lispector|Cora Coralina|O Quinze fala da seca de 1915.|Entrou para a Academia Brasileira de Letras.
+2|Ceará|Em que ano o Ceará libertou seus escravizados, antes do restante do país?|1884|1822|1889|1900|Por isso o Ceará é chamado Terra da Luz.|Foi quatro anos antes da Lei Áurea.
+2|Ceará|Em qual região do Ceará fica Juazeiro do Norte?|no Cariri|no litoral leste|na Ibiapaba|no sertão dos Inhamuns|Juazeiro do Norte é o principal centro do Cariri.|Fica no sul do estado.
+2|Geografia|Qual é o maior bioma do Brasil?|Amazônia|Pampa|Pantanal|Caatinga|A Amazônia ocupa quase metade do país.|Tem a maior floresta.
+2|Geografia|Qual grande rio do Nordeste é chamado de Velho Chico?|São Francisco|Tietê|Iguaçu|Parnaíba|O São Francisco é chamado de Velho Chico.|O apelido vem do nome Francisco.
+2|Geografia|A linha imaginária que divide a Terra em Norte e Sul é:|a linha do Equador|o meridiano de Greenwich|o Trópico de Câncer|o Círculo Polar Ártico|O Equador marca a latitude zero.|O Ceará fica um pouco ao sul dela.
+1|Brasil|Qual esporte fez o Brasil ser pentacampeão mundial?|futebol|golfe|beisebol|hóquei no gelo|A seleção masculina tem cinco Copas do Mundo.|Joga-se com os pés.
+1|Brasil|Qual é a moeda usada no Brasil?|real|dólar|euro|peso|O real circula desde 1994.|Seu símbolo é R$.
+1|Brasil|Qual festa brasileira é famosa pelos desfiles de escolas de samba?|Carnaval|Páscoa|Natal|Dia das Mães|O Carnaval é uma das maiores festas do país.|Acontece antes da Quaresma.
+1|Brasil|Qual destes é um animal típico do Brasil?|tamanduá-bandeira|canguru|girafa|urso-panda|O tamanduá-bandeira vive em vários biomas do país.|Come formigas e cupins.
+1|Ciências|De onde as plantas retiram a maior parte da água?|do solo, pelas raízes|das flores|das pedras do caminho|da luz da Lua|As raízes absorvem água e sais minerais.|É a parte que fica debaixo da terra.
+1|Ciências|Qual destes materiais pode ser reciclado?|garrafa de vidro|papel higiênico usado|resto de comida|chiclete mastigado|O vidro pode ser reciclado muitas vezes.|É transparente e quebra.
+1|Ciências|A tartaruga marinha põe seus ovos:|na areia da praia|no fundo do mar|em cima de árvores|dentro de corais|Os ovos ficam enterrados na areia aquecida.|Ela sai do mar para isso.
+1|Ciências|Para evitar a dengue, é importante:|não deixar água parada|deixar pneus ao relento|guardar garrafas viradas para cima|encher vasos com água|O mosquito se reproduz em água parada.|Pense onde o mosquito põe os ovos.
+1|Ciências|Que astro ilumina e aquece a Terra durante o dia?|o Sol|a Lua|Marte|um cometa|O Sol é a estrela mais próxima de nós.|É uma estrela.
+1|Cidadania|Quem ensina e acompanha a turma na escola é:|o professor|o carteiro|o bombeiro|o motorista|O professor organiza as aulas e apoia os alunos.|Trabalha na sala de aula.
+1|Cidadania|Uma atitude de respeito com o colega é:|ouvir quando ele fala|colocar apelidos ofensivos|esconder o material dele|deixá-lo fora da brincadeira|Respeito ajuda a evitar o bullying.|Pense em como você gosta de ser tratado.
+1|Cidadania|Ao ver alguém sofrendo bullying, o melhor é:|avisar um adulto de confiança|rir junto|filmar e compartilhar|fingir que não viu|Contar a um adulto ajuda a proteger quem sofre.|Alguém responsável precisa saber.
+1|Cidadania|Os monumentos e prédios antigos da cidade devem ser:|preservados|pichados|quebrados|abandonados|Eles guardam a memória do lugar.|Cuidar deles é guardar a história.
+1|Geografia|Um curso de água doce que corre para outro lugar é um:|rio|deserto|morro|recife|Os rios levam água até lagos e mares.|O Choró e o Pirangi são exemplos.
+1|Geografia|Onde moram muitas casas juntas, com comércio e ruas, temos:|a zona urbana|a zona rural|o alto-mar|a mata fechada|Zona urbana é a área da cidade.|É o contrário do campo.
+1|Geografia|Plantações e criação de animais são mais comuns na:|zona rural|zona urbana|área do aeroporto|praça central|A zona rural é o campo.|É o lugar de sítios e fazendas.
+1|Geografia|Os pontos cardeais são norte, sul, leste e:|oeste|cima|baixo|centro|Eles ajudam na orientação.|É o lado onde o Sol se põe.
+1|História|Um lugar que guarda e mostra objetos antigos é o:|museu|posto de combustível|mercado|estádio|O museu preserva a memória.|Há um no alto do castelo.
+1|História|Para contar a história da própria família, ajuda:|conversar com os mais velhos|jogar fora as fotos antigas|inventar as datas|não perguntar nada|Os relatos dos mais velhos são fontes históricas.|Quem viveu pode contar.
+1|História|Os antigos castelos tinham torres altas principalmente para:|vigiar ao longe|criar peixes|plantar arroz|guardar neve|Do alto se via quem se aproximava.|Pense no que se enxerga de cima.
+1|Ceará|Fortaleza, capital do Ceará, fica:|no litoral|no alto da serra|no meio do sertão|na divisa com Goiás|Fortaleza é banhada pelo oceano Atlântico.|A cidade tem praias famosas.
+1|Ceará|O doce em barra feito de caldo de cana, comum no interior, é a:|rapadura|gelatina|marmelada de pera|paçoca de nozes|A rapadura vem dos engenhos de cana.|É dura e bem doce.`
 .trim().split('\n').map(l=>{const[n,tema,p,c,e1,e2,e3,x,d]=l.split('|');return{n:+n,tema,p,c,e:[e1,e2,e3],x,d}});

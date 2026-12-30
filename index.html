@@ -43,6 +43,7 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 #painel input{width:150px;margin:0;padding:0;accent-color:#ffb52e}
 #painel b{min-width:64px;font-size:14px}
 @media(max-width:600px){#painel{top:172px}}
+#sentar{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:4}.toque #sentar{bottom:280px}
 #pad{position:absolute;left:10px;bottom:70px;display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}
 #pad button{background:#14303fcc;color:#fff;font-size:22px;touch-action:none}
 #boleia{position:absolute;left:50%;bottom:-6px;width:min(100vw,115vh);transform:translate(-50%,0);pointer-events:none;display:none;z-index:0}#boleia.on{display:block}#pad,#pular{z-index:2}
@@ -136,6 +137,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <img id="boleia" data-img="boleia.webp" alt="">
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
 <button id="pular">Pular</button>
+<button id="sentar" class="bt" style="display:none">🛋 Sentar</button>
 </div>
 
 <div class="veu" id="veu"><div class="cartao" id="cartao"></div></div>
@@ -623,7 +625,7 @@ const raio=new THREE.Raycaster(),m2=new THREE.Vector2();
 function clicar(px,py){if(!ativo||ocupado)return;m2.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);raio.setFromCamera(m2,cam);
  
  if(SOBRE){SOBRE=null;return}
- const ob=atual();if(ob&&ob.cubo.visible){const q=raio.intersectObject(ob.cubo,false)[0];if(q){if(BOLEIA)return aviso('Desça da carruagem para abrir o bloco.');if(VOO)return aviso('Pouse para abrir o bloco: 2 toques no espaço.');if(q.distance>12)return aviso('Chegue mais perto do bloco.');Som.toca('abrir',.8);return perguntaObra(ob)}}
+ const ob=atual();if(ob&&ob.cubo.visible){const q=raio.intersectObject(ob.cubo,false)[0];if(q){if(BOLEIA)return aviso('Desça da carruagem para abrir o bloco.');if(VOO)return aviso('Pouse para abrir o bloco: 2 toques no espaço.');if(q.distance>12)return aviso('Chegue mais perto do bloco.');if(Math.abs(ob.cubo.userData.y-1.2-J.y)>3.5)return aviso('O bloco está em outro andar. Use as escadas.');Som.toca('abrir',.8);return perguntaObra(ob)}}
  const h=raio.intersectObjects(CUBOS.filter(c=>c.visible),false)[0];
  if(!h){const p=raio.intersectObjects([...GENTE,COCHE,...NPCS.map(n=>n.sp)].filter(c=>c.visible),false)[0];if(p&&p.distance<14){if(p.object.userData.coche)embarcar();else if(p.object.userData.npc!==undefined)falarCom(p.object.userData.npc);else{Som.toca('clique',.7);aviso(p.object.userData.fala)}}return}
  if(BOLEIA){aviso('Desça da carruagem para abrir o bloco.');return}
@@ -751,14 +753,14 @@ function cavalgar(dt,t){const B=BOLEIA;
 /* ===================== LAÇO ===================== */
 let ant=0,progCeu=0,proxPassaro=0;
 function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.05,t-ant);ant=t;if(!ativo)return;
- const parado=$('veu').classList.contains('on');let olho=0;if(!parado&&!orbita&&!SOBRE){if(BOLEIA)olho=cavalgar(dt,t);else andar(dt)}
+ const parado=$('veu').classList.contains('on');let olho=0;if(!parado&&!orbita&&!SOBRE){if(BOLEIA)olho=cavalgar(dt,t);else if(SENTADO)sentado();else andar(dt)}
  {const pronto=S.f>=8;GENTE.forEach(g=>g.visible=pronto);BRASOES.forEach(g=>g.visible=pronto);COCHE.visible=pronto&&!BOLEIA;$('coche').style.display=pronto&&!orbita?'':'none'}
  animar(t,dt);fxAnimar(t,dt);npcQuadro(t);livreQuadro(t,dt);
  if(OLHAR&&!orbita){if(t>OLHAR.ate)OLHAR=null;else{let d=OLHAR.yaw-J.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const k=Math.min(1,dt*3.5);J.yaw+=d*k;J.pit+=(OLHAR.pit-J.pit)*k}}
  if(orbita){const a=(t-orbita.t0)*.22;cam.position.set(Math.sin(a)*100,58,-92+Math.cos(a)*100);cam.lookAt(0,4,-100)}
  
  else if(SOBRE)camSobre();
- else{cam.position.set(J.x,BOLEIA?(olho||3.1):camera3(dt),J.z);cam.rotation.set(J.pit,J.yaw,0)}
+ else{cam.position.set(J.x,BOLEIA?(olho||3.1):camera3(dt)-(SENTADO?.55:0),J.z);cam.rotation.set(J.pit,J.yaw,0)}
  if(TREMOR>0){TREMOR=Math.max(0,TREMOR-dt);const k=TREMOR*.22;cam.position.x+=(Math.random()-.5)*k;cam.position.y+=(Math.random()-.5)*k}
  CUBOS.forEach(c=>{const r=c.userData.r;r.visible=c.visible;if(!c.visible)return;r.rotation.z=t*.9;c.rotation.y=t*1.1+c.userData.i;c.position.y=SEC[c.userData.i].q.y+1.15+Math.sin(t*2.4+c.userData.i)*.14});
  /* céu abre conforme a obra avança */
@@ -779,12 +781,13 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  /* sem bloco ? por perto do que fazer, a seta continua servindo de bússola */
  let rumo=null;if(!perto&&!(livreOn()&&!completa())){rumo=rumoLivre();perto={position:rumo,userData:{}};md=Math.hypot(rumo.x-J.x,rumo.z-J.z)}
  $('guia').style.display=perto&&!orbita&&!BOLEIA?'':'none';
- if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=rumo?(md<4?rumo.perto:`${rumo.nome} a ${Math.round(md)} m`):md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=rumo?rumo.sub:perto.userData.obra&&!perto.userData.obra.o.n?'Descubra o que vai ser':'Vai construir: '+(perto.userData.obra?item(perto.userData.obra.o.t)[1]:FASES[S.f].pecas[perto.userData.i%5]);if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent=obra;$('dist').appendChild(sm)}}}
+ if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=rumo?(md<4?rumo.perto:`${rumo.nome} a ${Math.round(md)} m`):md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=rumo?rumo.sub:perto.userData.obra?.pal&&Math.abs(perto.userData.y-1.2-J.y)>3.5?(perto.userData.y-1.2>J.y?'Suba: ':'Desça: ')+ANDARES[perto.userData.obra.pal.andar[perto.userData.obra.o.n]]:perto.userData.obra&&!perto.userData.obra.o.n?'Descubra o que vai ser':'Vai construir: '+(perto.userData.obra?item(perto.userData.obra.o.t)[1]:FASES[S.f].pecas[perto.userData.i%5]);if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent=obra;$('dist').appendChild(sm)}}}
  R.render(cena,cam)}
 S=ler();botaoContinuar();
 revelar(document.querySelector('#t0 h1'));
 </script>
 <script src="perguntas2.js?v=dbf341aa"></script>
 <script src="moradores.js?v=ac249886"></script>
-<script src="cidade.js?v=c84d55b9"></script>
-<script src="livre.js?v=13e542b6"></script></body></html>
+<script src="cidade.js?v=db936bee"></script>
+<script src="livre.js?v=8d1b891c"></script>
+<script src="palacio.js?v=905155d3"></script></body></html>
