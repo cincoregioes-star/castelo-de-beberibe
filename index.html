@@ -38,6 +38,11 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 #aviso{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(92%,560px);width:max-content;text-align:center;font-weight:700;color:#ffe9a8;pointer-events:none;font-size:14px}
 #clarao{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff8d0 0,#ffd35a88 40%,transparent 75%)}
 #clarao.on{animation:clarao .7s ease-out}@keyframes clarao{0%{opacity:0}15%{opacity:.45}100%{opacity:0}}
+#painel{position:absolute;right:8px;top:56px;display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);z-index:3}
+#painel.on{display:flex}
+#painel input{width:150px;margin:0;padding:0;accent-color:#ffb52e}
+#painel b{min-width:64px;font-size:14px}
+@media(max-width:600px){#painel{top:172px}}
 #pad{position:absolute;left:10px;bottom:70px;display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}
 #pad button{background:#14303fcc;color:#fff;font-size:22px;touch-action:none}
 #pular{position:absolute;right:14px;bottom:80px;width:64px;height:64px;border-radius:50%;display:none;background:#14303fcc;color:#fff;font-size:13px}
@@ -88,8 +93,9 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 <div id="hud">
 <div class="caixa quem"><img id="face" alt=""><div><b id="qn"></b><br><span id="placar"></span></div></div>
 <div class="caixa obra"><b id="fn"></b><div class="barra"><i id="prog"></i></div></div>
-<div><button class="bt2" id="som" aria-label="Ligar ou desligar o som">🔊</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" onclick="sair()">Início</button></div>
+<div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" onclick="sair()">Início</button></div>
 </div>
+<div id="painel" class="caixa"><button class="bt2" id="menos" aria-label="Abaixar">−</button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><button class="bt2" id="mais" aria-label="Aumentar">+</button><b id="volnum"></b><button class="bt2" id="mudo">Desligar som</button></div>
 <div id="guia"><span id="seta">▲</span><span class="caixa" id="dist"></span></div>
 <div id="aviso" class="caixa"></div>
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
@@ -125,10 +131,10 @@ document.querySelectorAll('.ano').forEach(b=>b.onclick=()=>{sel.ano=b.dataset.a;
 function marca(c,b){document.querySelectorAll(c).forEach(x=>x.classList.toggle('sel',x===b));$('comecar').disabled=sel.av===null||!sel.ano}
 
 /* ===================== SOM ===================== */
-const SONS="musica final mar chuva trovao passaros passo pulo clique abrir certo erro invocar transforma pedras encaixe impacto solo feitico brilho surpresa fase vitoria fogos torcida".split(' ');
-const Som={ctx:null,buf:{},laco:{},mudo:false,
+const SONS="musica final chuva trovao passaros passo pulo clique abrir certo erro invocar transforma pedras encaixe impacto solo feitico brilho surpresa fase vitoria fogos torcida".split(' ');
+const Som={ctx:null,buf:{},laco:{},mudo:false,vol:40,
  iniciar(){if(this.ctx){this.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.geral=this.ctx.createGain();this.geral.connect(this.ctx.destination);
-  try{this.mudo=localStorage.getItem('castelo_mudo')==='1'}catch(e){}this.geral.gain.value=this.mudo?0:1;this.ctx.resume();
+  try{this.mudo=localStorage.getItem('castelo_mudo')==='1'}catch(e){}this.aplicar();this.ctx.resume();
   SONS.forEach(async n=>{try{let ab;if(window.DADOS){const b=atob(DADOS[n+'.mp3'].split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ab=u.buffer}else ab=await(await fetch('aud/'+n+'.mp3')).arrayBuffer();
     this.ctx.decodeAudioData(ab,d=>this.buf[n]=d,()=>{})}catch(e){}})},
  toca(n,v=1,atraso=0,taxa=1){const c=this.ctx;if(!c||!this.buf[n])return;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf[n];s.playbackRate.value=taxa;g.gain.value=v;s.connect(g);g.connect(this.geral);s.start(c.currentTime+atraso)},
@@ -136,7 +142,13 @@ const Som={ctx:null,buf:{},laco:{},mudo:false,
  fundo(n,v){const c=this.ctx;if(!c||!this.buf[n])return;let l=this.laco[n];if(!l){if(v<=0)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf[n];s.loop=true;g.gain.value=0;s.connect(g);g.connect(this.geral);s.start();l=this.laco[n]={g,v:-1,s}}
   if(Math.abs(l.v-v)>.01){l.v=v;l.g.gain.setTargetAtTime(v,c.currentTime,n==='passo'?.05:.6)}},
  calar(){for(const n in this.laco){try{this.laco[n].s.stop()}catch(e){}}this.laco={}},
- alternar(){this.mudo=!this.mudo;if(this.geral)this.geral.gain.value=this.mudo?0:1;try{localStorage.setItem('castelo_mudo',this.mudo?'1':'0')}catch(e){}$('som').textContent=this.mudo?'🔇':'🔊'}};
+ /* 100% do controle equivale a 0,7 do ganho original */
+ aplicar(){if(this.geral)this.geral.gain.value=this.mudo?0:this.vol/100*.7;
+  const ic=this.mudo||!this.vol?'🔇':this.vol<50?'🔉':'🔊';$('som').textContent=ic+' Volume';$('vol').value=this.vol;$('volnum').textContent=this.mudo?'sem som':this.vol+'%';$('mudo').textContent=this.mudo?'Ligar som':'Desligar som';
+  try{localStorage.setItem('castelo_mudo',this.mudo?'1':'0');localStorage.setItem('castelo_vol',this.vol)}catch(e){}},
+ ajustar(v){this.vol=Math.max(0,Math.min(100,Math.round(v)));this.mudo=false;this.aplicar()},
+ alternar(){this.mudo=!this.mudo;this.aplicar()}};
+try{const v=parseInt(localStorage.getItem('castelo_vol'),10);if(v>=0&&v<=100)Som.vol=v;Som.mudo=localStorage.getItem('castelo_mudo')==='1'}catch(e){}
 addEventListener('pointerdown',()=>Som.iniciar(),{capture:true});addEventListener('keydown',()=>Som.iniciar(),{capture:true});
 document.addEventListener('click',e=>{if(e.target.closest('.bt,.bt2,.av,.ano'))Som.toca('clique',.6)});
 document.addEventListener('visibilitychange',()=>{if(Som.ctx)document.hidden?Som.ctx.suspend():Som.ctx.resume()});
@@ -389,7 +401,10 @@ function controles(){const cv=$('cv');let p=null;
  document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();tecla[k]=true});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>tecla[k]=false)});
  $('pular').addEventListener('pointerdown',e=>{e.preventDefault();pular()});
  if(matchMedia('(pointer:coarse)').matches)$('jogo').classList.add('toque');
- $('raio').onclick=()=>raioX(!RX);$('som').onclick=()=>Som.alternar();try{if(localStorage.getItem('castelo_mudo')==='1')$('som').textContent='🔇'}catch(e){}}
+ $('raio').onclick=()=>raioX(!RX);$('som').onclick=()=>{$('painel').classList.toggle('on');soltar()};$('mudo').onclick=()=>Som.alternar();
+ $('vol').oninput=e=>Som.ajustar(+e.target.value);$('vol').onchange=()=>{Som.toca('certo',.6);$('vol').blur()};
+ $('menos').onclick=()=>{Som.ajustar(Som.vol-10);Som.toca('clique',.6)};$('mais').onclick=()=>{Som.ajustar(Som.vol+10);Som.toca('clique',.6)};
+ cv.addEventListener('pointerdown',()=>$('painel').classList.remove('on'));Som.aplicar()}
 function soltar(){for(const k in tecla)tecla[k]=false}
 let RX=false;
 function raioX(on){RX=on;for(const t of['asfalto','calcada','ciclovia','branca','areia']){const m=MAT[t];m.transparent=on;m.opacity=on?.22:1;m.depthWrite=!on;m.needsUpdate=true}
@@ -455,8 +470,8 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  cena.fog.color.setRGB(.21+.55*progCeu,.24+.42*progCeu,.29+.3*progCeu);cena.background.setRGB(.14+.15*progCeu,.18+.32*progCeu,.24+.43*progCeu,THREE.SRGBColorSpace);LUZES.d.intensity=1.1+1*progCeu;
  /* ambiente sonoro e tempestade */
  const andando=!parado&&!orbita&&J.chao&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].some(k=>tecla[k]);
- Som.fundo('passo',andando?.55:0);Som.fundo('mar',.16+Math.max(0,J.x)/36*.18);Som.fundo('chuva',Math.max(0,.3*(1-progCeu*2.2)));Som.fundo('passaros',S.f>=4?.18:0);
- Som.fundo('musica',orbita||S.f>7?0:(parado?.12:.2));Som.fundo('final',orbita?.5:(S.f>7?.22:0));
+ Som.fundo('passo',andando?.35:0);Som.fundo('chuva',Math.max(0,.18*(1-progCeu*2.2)));Som.fundo('passaros',S.f>=4?.1:0);
+ Som.fundo('musica',orbita||S.f>7?0:(parado?.07:.12));Som.fundo('final',orbita?.3:(S.f>7?.13:0));
  if(progCeu<.4&&!parado){proxTrovao-=dt;if(proxTrovao<0){proxTrovao=14+Math.random()*16;RAIOS=.45;Som.toca('trovao',.55,.35)}}
  if(RAIOS>0){RAIOS-=dt;if(Math.random()<.5)LUZES.h.intensity=5}if(RAIOS<=0||Math.random()<.4)LUZES.h.intensity=2.1;
  if(orbita&&!parado||orbita&&t-orbita.t0<30){orbita.fogo=(orbita.fogo||0)-dt;if(orbita.fogo<0){orbita.fogo=.55;fogos();if(Math.random()<.4)Som.toca('fogos',.6)}}
