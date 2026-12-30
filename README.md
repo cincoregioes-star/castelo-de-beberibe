@@ -9,3 +9,9 @@ Jogo escolar em primeira pessoa. O aluno anda por uma cidade em ruínas, clica n
 
 Autor: Prof. Carlos Tavares. Imagens criadas no Google Flow. Áudios: Pixabay e Mixkit. Motor 3D: three.js (licença MIT).
 As questões são originais, no estilo SPAECE; não são itens oficiais.
+
+## Painel do professor
+
+Botão na tela inicial, protegido por um PIN de 4 números criado no primeiro acesso. Mostra visão geral, habilidades, alunos, questões com mais erro e plano de ação, e exporta planilhas.
+
+Os dados ficam só no aparelho em que o aluno jogou. Para juntar vários aparelhos, exporte o arquivo de cada um e importe todos no computador do professor.

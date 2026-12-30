@@ -58,6 +58,24 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 .cartao .bt2{background:#2b4b60}
 .treme{animation:treme .4s 2}@keyframes treme{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 @media(max-width:600px){.av{width:44%}.av img{height:150px}.quem div{font-size:12px}.bt2{font-size:12px;padding:7px 8px}}
+#prof{max-width:1200px;text-align:left;background:#f4efe2;color:#1d2b33;min-height:100vh;padding:14px}
+#prof header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#prof h1{font-size:26px;color:#14303f;text-shadow:none;margin:4px 0}#prof h2,#prof h3{color:#14303f;margin:16px 0 8px}#prof h3{font-size:18px}
+#prof p{margin:8px 0;max-width:none;font-size:15px}.nada{color:#5b6b73}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1px solid #b9ad8d;background:#fff;color:#1d2b33}
+#prof nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:3px solid #14303f;margin-bottom:10px}
+#prof nav button{background:#e3dac2;color:#14303f;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:700}#prof nav button.on{background:#14303f;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kpi{background:#fff;border-radius:12px;padding:12px;border-left:5px solid #ffb52e}.kpi b{display:block;font-size:28px}.kpi span{font-size:13px;color:#5b6b73}
+.rol{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #e5ddc8;text-align:left;vertical-align:top}th{background:#14303f;color:#fff;white-space:nowrap}
+td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6}
+.selo{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}.selo.ruim{background:#ffd3cc;color:#8d1f10}.selo.medio{background:#ffe9b0;color:#6b4a00}.selo.bom{background:#c9f2c4;color:#1c5e1c}.selo.poucos{background:#e4e8ea;color:#4a585f}
+.pbar{height:7px;background:#e9e4d4;border-radius:6px;min-width:80px;margin-top:3px}.pbar i{display:block;height:100%;border-radius:6px;background:#2c8a2c}.pbar.ruim i{background:#c0392b}.pbar.medio i{background:#d99a00}.pbar.poucos i{background:#8a979d}
+.evol{display:flex;gap:8px;align-items:flex-end;background:#fff;padding:10px;overflow-x:auto}.col{display:flex;flex-direction:column;align-items:center;font-size:12px}.col i{width:26px;background:#14303f;border-radius:4px 4px 0 0}
+.plano{background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0;border-left:5px solid #14303f}.plano h3{margin-top:0!important}
+.mini{background:#e3dac2;color:#14303f;font-size:13px;padding:6px 10px;margin:2px}.mini.on{background:#14303f;color:#fff}
+#prof .bt2{background:#14303f;display:inline-block;cursor:pointer;border-radius:12px}#prof input{border:1px solid #b9ad8d;font-size:15px;width:130px;padding:7px}
+.ferr{display:flex;gap:8px;justify-content:center}.grande .enun{font-size:clamp(22px,3.6vw,30px)}.grande .op{font-size:22px}.op:disabled{opacity:.45;cursor:wait}
+@media print{body{background:#fff}#prof nav,#prof .filtros,#prof header button{display:none}th{color:#000;background:#eee}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 
 <section class="tela on" id="t0">
@@ -65,6 +83,7 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 <img class="arte" data-img="portal.jpg" alt="Portal de pedra que mostra a cidade destruída">
 <button class="bt" onclick="ir('t1')">Atravessar o portal</button>
 <button class="bt" id="cont" style="display:none" onclick="continuar()">Continuar minha obra</button>
+<p><button class="bt2" id="abrirprof" onclick="abrirPainel()">Painel do professor</button></p>
 <p><small>Imagens criadas no Google Flow · Áudios: Pixabay e Mixkit</small></p>
 </section>
 
@@ -79,12 +98,14 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 <section class="tela" id="t2">
 <h2>Escolha seu construtor</h2>
 <div class="avs" id="avs"></div>
-<input id="nome" maxlength="24" placeholder="Seu primeiro nome">
+<input id="nome" maxlength="24" placeholder="Seu primeiro nome"><input id="turma" maxlength="16" placeholder="Sua turma (ex.: 5º B)">
 <h2>Qual é o seu ano?</h2>
 <div><button class="ano" data-a="2">2º ano</button><button class="ano" data-a="5">5º ano</button><button class="ano" data-a="9">9º ano</button></div>
 <button class="bt" id="comecar" disabled onclick="novo()">Entrar na cidade</button>
 <p><small>Andar: W A S D ou setas. Olhar: arraste com o mouse ou o dedo. Abrir bloco: clique no <b>?</b></small></p>
 </section>
+
+<section class="tela" id="prof"></section>
 
 <div id="jogo">
 <canvas id="cv"></canvas>
@@ -106,6 +127,7 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:0;width
 
 <script src="three.min.js"></script>
 <script src="perguntas.js"></script>
+<script src="painel.js"></script>
 <script>
 const URLI=n=>window.DADOS?DADOS[n]:'img/'+n;
 document.querySelectorAll('[data-img]').forEach(e=>e.src=URLI(e.dataset.img));
@@ -121,7 +143,8 @@ const FASES=[
 const AV=["Construtora de capacete amarelo","Construtor de capacete azul","Construtora de capacete branco","Construtor de capacete vermelho"];
 const $=i=>document.getElementById(i);
 let S=null,sel={av:null,ano:null};
-const salvar=()=>{try{localStorage.setItem('castelo3d',JSON.stringify(S))}catch(e){}};
+const salvar=()=>{try{localStorage.setItem('castelo3d',JSON.stringify(S))}catch(e){}if(S)REG.jogo(S)};
+addEventListener('pagehide',()=>{if(S)salvar()});
 const ler=()=>{try{return JSON.parse(localStorage.getItem('castelo3d'))}catch(e){return null}};
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function ir(id){document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on',t.id===id));$('jogo').classList.remove('on');scrollTo(0,0)}
@@ -138,6 +161,8 @@ const Som={ctx:null,buf:{},laco:{},mudo:false,vol:40,
   SONS.forEach(async n=>{try{let ab;if(window.DADOS){const b=atob(DADOS[n+'.mp3'].split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ab=u.buffer}else ab=await(await fetch('aud/'+n+'.mp3')).arrayBuffer();
     this.ctx.decodeAudioData(ab,d=>this.buf[n]=d,()=>{})}catch(e){}})},
  toca(n,v=1,atraso=0,taxa=1){const c=this.ctx;if(!c||!this.buf[n])return;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf[n];s.playbackRate.value=taxa;g.gain.value=v;s.connect(g);g.connect(this.geral);s.start(c.currentTime+atraso)},
+ /* toca só um trecho, com saída suave */
+ trecho(n,v,seg){const c=this.ctx;if(!c||!this.buf[n])return false;const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=this.buf[n];s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.5);g.gain.setValueAtTime(v,t+seg-1);g.gain.linearRampToValueAtTime(0,t+seg);s.connect(g);g.connect(this.geral);s.start(t);s.stop(t+seg);return true},
  /* som contínuo com volume ajustável */
  fundo(n,v){const c=this.ctx;if(!c||!this.buf[n])return;let l=this.laco[n];if(!l){if(v<=0)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf[n];s.loop=true;g.gain.value=0;s.connect(g);g.connect(this.geral);s.start();l=this.laco[n]={g,v:-1,s}}
   if(Math.abs(l.v-v)>.01){l.v=v;l.g.gain.setTargetAtTime(v,c.currentTime,n==='passo'?.05:.6)}},
@@ -326,9 +351,9 @@ function montarCena(fixo){
  cena=new THREE.Scene();cena.background=new THREE.Color(0x56677a);cena.fog=new THREE.Fog(0x7d8792,70,260);
  const h=new THREE.HemisphereLight(0xdfeaff,0x6b5a48,2.1),d=new THREE.DirectionalLight(0xfff0d8,1.3);d.position.set(30,60,25);cena.add(h,d);LUZES={h,d};
  /* chão */
- const tl=TEX.lama.clone();tl.wrapS=tl.wrapT=THREE.RepeatWrapping;tl.repeat.set(26,44);tl.needsUpdate=true;
+ const tl=carregar('lama');tl.wrapS=tl.wrapT=THREE.RepeatWrapping;tl.repeat.set(26,44);
  const chao=new THREE.Mesh(new THREE.PlaneGeometry(78,132),new THREE.MeshLambertMaterial({map:tl}));chao.rotation.x=-Math.PI/2;chao.position.set(-3,0,-46);cena.add(chao);
- const tm=TEX.mar.clone();tm.wrapS=tm.wrapT=THREE.RepeatWrapping;tm.repeat.set(70,110);tm.needsUpdate=true;
+ const tm=carregar('mar');tm.wrapS=tm.wrapT=THREE.RepeatWrapping;tm.repeat.set(70,110);
  AGUA=new THREE.Mesh(new THREE.PlaneGeometry(420,660),new THREE.MeshLambertMaterial({map:tm}));AGUA.rotation.x=-Math.PI/2;AGUA.position.set(0,-.35,-46);cena.add(AGUA);
  /* céu: cilindro que acompanha o jogador */
  const ceu=(n,o)=>{const t=new THREE.TextureLoader().load(URLI(n));t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.MirroredRepeatWrapping;t.repeat.x=4;
@@ -420,7 +445,14 @@ function aviso(t){$('aviso').textContent=t;$('aviso').style.display=t?'':'none';
 function topo(){$('qn').textContent=`${S.nome} · ${S.ano}º ano`;$('placar').textContent=`Acertos: ${S.ok.P+S.ok.M} · Erros: ${S.err.P+S.err.M}`;
  const f=Math.min(S.f,7);$('fn').textContent=S.f>7?'Cidade reconstruída!':`Fase ${f+1} de 8: ${FASES[f].n} (${S.feitos.length}/5)`;$('prog').style.width=((S.f*5+S.feitos.length)/40*100)+'%'}
 function cubos(){CUBOS.forEach((c,i)=>c.visible=S.f<8&&Math.floor(i/5)===S.f&&!S.feitos.includes(i%5))}
-function novo(){S={av:sel.av,ano:sel.ano,nome:$('nome').value.trim()||'Construtor',f:0,feitos:[],filaP:mix([...Array(24).keys()]),filaM:mix([...Array(24).keys()].map(i=>i+24)),ok:{P:0,M:0},err:{P:0,M:0}};salvar();entrar()}
+function novo(){const d={nome:$('nome').value.trim()||'Construtor',turma:$('turma').value.trim().toUpperCase(),ano:sel.ano};
+ const ant=REG.ler().alunos[REG.chave(d)];
+ if(ant&&ant.jogo&&ant.jogo.f<8&&(ant.jogo.f||ant.jogo.feitos.length)){
+  $('cartao').innerHTML=`<h2>Já existe uma obra com esse nome</h2><p>Fase ${ant.jogo.f+1} de 8. É a sua?</p><button class="bt" id="seguir">Continuar a minha obra</button> <button class="bt" id="zerar">Começar outra</button>`;
+  $('veu').classList.add('on');$('seguir').onclick=()=>{fechar();S=ant.jogo;salvar();entrar()};$('zerar').onclick=()=>{fechar();comecarObra(d)};return}
+ comecarObra(d)}
+function comecarObra(d){const r=REG.ler(),a=r.alunos[REG.chave(d)];if(a){a.partidas++;REG.gravar(r)}
+ S={av:sel.av,ano:d.ano,nome:d.nome,turma:d.turma,tempo:a?a.tempo:0,seguidos:0,f:0,feitos:[],filaP:mix([...Array(24).keys()]),filaM:mix([...Array(24).keys()].map(i=>i+24)),ok:{P:0,M:0},err:{P:0,M:0}};salvar();entrar()}
 function continuar(){if(S)entrar()}
 function entrar(){document.querySelectorAll('.tela').forEach(t=>t.classList.remove('on'));$('jogo').classList.add('on');
  if(!R)iniciar3D();construirMundo();if(RX)raioX(false);
@@ -429,18 +461,24 @@ function entrar(){document.querySelectorAll('.tela').forEach(t=>t.classList.remo
  $('face').src=URLI('avatar'+S.av+'.jpg');orbita=null;ocupado=false;ativo=true;soltar();topo();cubos();$('veu').classList.remove('on');
  aviso('Ande até um bloco ? e clique nele. A seta amarela mostra o caminho.');if(S.f===5&&S.feitos.length===5)concluir();else if(S.feitos.length===5)concluir()}
 function pergunta(k){const f=S.f,i=k%5;soltar();
- const par=(S.ok.P+S.ok.M+S.err.P+S.err.M)%2;const fila=par?S.filaM:S.filaP;const q=BANCO[S.ano][fila[0]];const[m,txt,certa]=q;travado=false;
- $('cartao').innerHTML=`<h2>${FASES[f].pecas[i]}</h2><small>${m==='P'?'Língua Portuguesa':'Matemática'}</small><div class="enun"></div><div id="ops"></div><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
+ const par=(S.ok.P+S.ok.M+S.err.P+S.err.M)%2;let fila=par?S.filaM:S.filaP;if(!fila.length)fila=par?S.filaP:S.filaM;const qi=fila[0],hab=HAB[HABQ[S.ano][qi]];const q=BANCO[S.ano][fila[0]];const[m,txt,certa]=q;travado=false;
+ $('cartao').innerHTML=`<h2>${FASES[f].pecas[i]}</h2><small>${m==='P'?'Língua Portuguesa':'Matemática'}</small><div class="ferr"><button class="bt2" id="ouvir">🔈 Ouvir</button><button class="bt2" id="letra">A+ Letra grande</button></div><div class="enun"></div><div id="ops"></div><p id="ret"></p><div id="acao"><button class="bt2" id="fechar">Voltar à cidade</button></div>`;
  $('cartao').querySelector('.enun').textContent=txt;$('fechar').onclick=fechar;
- mix(q.slice(2)).forEach((o,n)=>{const b=document.createElement('button');b.className='op';b.textContent='ABCD'[n]+') '+o;b.onclick=()=>{
-  if(travado||performance.now()-aberto<450)return;travado=true;fila.shift();
-  if(o===certa){b.classList.add('ok');Som.toca('certo',.9);S.ok[m]++;S.feitos.push(i);salvar();ocupado=true;$('ret').textContent='Certo! Os blocos estão se juntando…';$('acao').innerHTML='';setTimeout(()=>{fechar();construir(k)},900)}
-  else{b.classList.add('no');Som.toca('erro',.8);S.err[m]++;fila.push(BANCO[S.ano].indexOf(q));salvar();$('cartao').classList.add('treme');setTimeout(()=>$('cartao').classList.remove('treme'),900);
-   $('ret').textContent=m==='P'?'Ainda não. Releia e descarte o que o texto não diz. O bloco trará outra pergunta.':'Ainda não. Refaça a conta passo a passo. O bloco trará outra pergunta.';
+ const ordem=mix(q.slice(2));$('letra').onclick=()=>$('cartao').classList.toggle('grande');
+ if(window.speechSynthesis)$('ouvir').onclick=()=>falar(txt+'. '+ordem.map((o,n)=>'Opção '+'ABCD'[n]+': '+o).join('. '));else $('ouvir').style.display='none';
+ ordem.forEach((o,n)=>{const b=document.createElement('button');b.className='op';b.textContent='ABCD'[n]+') '+o;b.onclick=()=>{
+  if(travado||performance.now()-aberto<450)return;travado=true;fila.shift();calarVoz();REG.resposta(S,qi,o===certa,(performance.now()-aberto)/1000,q.indexOf(o,2)-2);
+  if(o===certa){b.classList.add('ok');Som.toca('certo',.9);S.ok[m]++;S.seguidos=0;S.feitos.push(i);salvar();ocupado=true;$('ret').textContent='Certo! Os blocos estão se juntando…';$('acao').innerHTML='';setTimeout(()=>{fechar();construir(k)},900)}
+  else{b.classList.add('no');Som.toca('erro',.8);S.err[m]++;S.seguidos=(S.seguidos||0)+1;fila.push(qi);salvar();$('cartao').classList.add('treme');setTimeout(()=>$('cartao').classList.remove('treme'),900);
+   $('ret').textContent='Ainda não. Dica de '+hab[0].toLowerCase()+': '+hab[1]+' O bloco trará outra pergunta.';
    $('acao').innerHTML='<button class="bt">Entendi</button>';$('acao').firstChild.onclick=()=>{fechar();topo()}}};
   $('ops').appendChild(b)});
- aberto=performance.now();$('veu').classList.add('on')}
-function fechar(){$('veu').classList.remove('on')}
+ aberto=performance.now();$('veu').classList.add('on');
+ /* depois de dois erros seguidos, as respostas esperam alguns segundos */
+ if((S.seguidos||0)>=2){const bs=[...$('ops').children];bs.forEach(b=>b.disabled=true);let n=6;const passo=()=>{if(!bs[0].isConnected)return;if(n>0){$('ret').textContent=`Respire e leia com calma. Respostas em ${n}…`;n--;setTimeout(passo,1000)}else{bs.forEach(b=>b.disabled=false);$('ret').textContent=''}};passo()}}
+function falar(t){calarVoz();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.95;u.volume=Som.mudo?0:1;speechSynthesis.speak(u)}
+function calarVoz(){if(window.speechSynthesis)speechSynthesis.cancel()}
+function fechar(){calarVoz();$('veu').classList.remove('on')}
 function construir(k){CUBOS[k].visible=false;const s=montar(k,true);topo();aviso('Montando: '+FASES[S.f].pecas[k%5]+'!');
  setTimeout(()=>{ocupado=false;soltarPreso();if(ativo&&S.feitos.length===5)concluir()},(s+1)*1000)}
 /* quem ficou dentro da obra volta para a rua */
@@ -455,7 +493,7 @@ function vitoria(){orbita={t0:performance.now()/1000};ocupado=true;Som.toca('vit
  $('pn').textContent=S.nome;$('veu').classList.add('on');$('passear').onclick=()=>{fechar();orbita=null;ocupado=false;Object.assign(J,{x:0,y:0,z:-52,yaw:0,pit:.3,vy:0});aviso('A cidade é sua. Explore à vontade.')};$('outra').onclick=()=>{fechar();ativo=false;Som.calar();ir('t2')}},11000)}
 
 /* ===================== LAÇO ===================== */
-let ant=0,progCeu=0;
+let ant=0,progCeu=0,proxPassaro=0;
 function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.05,t-ant);ant=t;if(!ativo)return;
  const parado=$('veu').classList.contains('on');if(!parado&&!orbita)andar(dt);
  animar(t,dt);fxAnimar(t,dt);
@@ -470,7 +508,8 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  cena.fog.color.setRGB(.21+.55*progCeu,.24+.42*progCeu,.29+.3*progCeu);cena.background.setRGB(.14+.15*progCeu,.18+.32*progCeu,.24+.43*progCeu,THREE.SRGBColorSpace);LUZES.d.intensity=1.1+1*progCeu;
  /* ambiente sonoro e tempestade */
  const andando=!parado&&!orbita&&J.chao&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].some(k=>tecla[k]);
- Som.fundo('passo',andando?.35:0);Som.fundo('chuva',Math.max(0,.18*(1-progCeu*2.2)));Som.fundo('passaros',S.f>=4?.1:0);
+ Som.fundo('passo',andando?.35:0);Som.fundo('chuva',Math.max(0,.18*(1-progCeu*2.2)));if(S.f>=4&&!parado&&t>=proxPassaro&&Som.trecho('passaros',.1,5))proxPassaro=t+300;
+ if(!parado&&!document.hidden){S.tempo=(S.tempo||0)+dt}
  Som.fundo('musica',orbita||S.f>7?0:(parado?.07:.12));Som.fundo('final',orbita?.3:(S.f>7?.13:0));
  if(progCeu<.4&&!parado){proxTrovao-=dt;if(proxTrovao<0){proxTrovao=14+Math.random()*16;RAIOS=.45;Som.toca('trovao',.55,.35)}}
  if(RAIOS>0){RAIOS-=dt;if(Math.random()<.5)LUZES.h.intensity=5}if(RAIOS<=0||Math.random()<.4)LUZES.h.intensity=2.1;
