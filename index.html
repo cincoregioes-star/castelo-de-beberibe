@@ -416,6 +416,7 @@ function construirMundo(){
   /* ruínas do lugar */
   ruina(i,x,z,w,d,h?l[5]:'velha');for(let k=0;k<Math.ceil(w*d/60);k++)SEC[i].sai.push(...montinho(x+rnd()*w,z+rnd()*d,6,3))});
  const de=n=>SEC[40+n].v;
+ LOTES.forEach(([x,z,w,d,h],n)=>{if(!h)for(const dx of[-3.2,2.9])caixa(de(n),'metal',x+w/2+dx,0,z+d+.1,.3,2.1,.25,{solid:false})});
  /* creche: parquinho */
  caixa(de(0),'amarela',-32.6,0,-84,.4,2.2,.4);caixa(de(0),'amarela',-30.4,0,-84,.4,2.2,.4);caixa(de(0),'bandeira',-32.6,2.2,-84,2.6,.3,.4);
  /* hospital e farmácia: cruz vermelha */
@@ -501,7 +502,8 @@ function montarCena(fixo){
  PLACAS=LOTES.map(([x,z,w,d,h],n)=>{const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#14303f';g.fillRect(0,0,512,96);g.strokeStyle='#ffd35a';g.lineWidth=8;g.strokeRect(4,4,504,88);
   const t=FASES[8+(n/5|0)].pecas[n%5];g.fillStyle='#ffd35a';let px=52;do{g.font='bold '+px+'px system-ui,Arial';px-=2}while(g.measureText(t).width>480);g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);
   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(7,1.31),new THREE.MeshBasicMaterial({map:tx}));
-  m.position.set(x+w/2,h?3.6:2.6,h?z+d+.12:z+d+.4);m.visible=false;cena.add(m);return m});
+  /* prefeitura: acima das colunas; igreja: ao lado da torre; áreas abertas: sobre dois postes (criados com a obra) */
+  m.position.set(x+w/2,h?3.6:2.6,h?z+d+.12:z+d+.4);/* na frente das colunas */if(n===10){m.position.y=5.75;m.position.z=z+d+1.85}if(n===11){m.position.y=4.7;m.position.z=z+d+1.25}if(n===7)m.position.z=z+d+.4;if(n===17)m.scale.set(.7,.7,1);if(n===16){m.scale.set(.75,.75,1);m.position.x=x+2.8}m.visible=false;cena.add(m);return m});
  povoar();
  ['coluna','onda','estrela','redemoinho','fagulha'].forEach(fxTex);
  FAISCAS=[];FX=[];ESPIRAL=[];TREMOR=0;OLHAR=null;RAIOS=0;
