@@ -1,0 +1,11 @@
+# Castelo de Beberibe
+
+Jogo escolar em primeira pessoa. O aluno anda por uma cidade em ruínas, clica nos blocos com **?** e responde questões de Língua Portuguesa e Matemática (2º, 5º e 9º ano, no estilo SPAECE). Cada acerto reconstrói uma parte da cidade, até o grande castelo.
+
+**Jogar:** https://cincoregioes-star.github.io/castelo-de-beberibe/
+
+- Computador: W A S D ou setas para andar, arrastar o mouse para olhar, clique no bloco ?, espaço para pular.
+- Celular: botões na tela para andar, arraste para olhar.
+
+Autor: Prof. Carlos Tavares. Imagens criadas no Google Flow. Áudios: Pixabay e Mixkit. Motor 3D: three.js (licença MIT).
+As questões são originais, no estilo SPAECE; não são itens oficiais.
