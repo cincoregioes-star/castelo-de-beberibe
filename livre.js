@@ -93,7 +93,6 @@ function criar(o,anim){const[id,nome,a,b,faz]=item(o.t);o.a=a;o.b=b;
  for(const[px,pz,pw,pd]of[[x0,z0,w,3],[x0,z1-3,w,3],[x0,z0+3,3,d-6],[x1-3,z0+3,3,d-6]])B(L,'asfalto',px,-.04,pz,pw,.08,pd,{solid:false},3);
  for(const[px,pz,pw,pd]of[[x0+3,z0+3,w-6,1],[x0+3,z1-4,w-6,1],[x0+3,z0+4,1,d-8],[x1-4,z0+4,1,d-8]])B(L,'calcada',px,-.03,pz,pw,.09,pd,{solid:false},2.5);
  const nChao=L.length;PAL=null;INT=novoInt();faz(L,x0+4,z0+4,w-8,d-8);const pal=PAL,interior=INT;
- if(pal){const bx=x0+4,bz=z0+4;for(const[i,a,b,y]of[['guarda',23,42,0],['guarda',29,42,0],['p_cliente',21,30,0],['rei',24.6,6,0],['rainha',27.4,6,0],['p_balao',30,24,0]])interior.gente.push({img:i,x:bx+a,y,z:bz+b,h:1.8})}
  lampada(L,x0+3.5,z0+3.5);lampada(L,x1-3.5,z1-3.5);
  const pz=z1-3.6;caixa(L,'metal',x0+w/2-2.7,0,pz-.15,.2,2.2,.2);caixa(L,'metal',x0+w/2+2.5,0,pz-.15,.2,2.2,.2);
  VOX.splice(antes);
@@ -154,7 +153,7 @@ function livreQuadro(t,dt){
   const ax=ob.x0+1.5,bx=ob.x1-1.5,az=ob.z0+1.5,bz=ob.z1-1.5,W=bx-ax,D=bz-az,P=2*(W+D);let s=(t*6+ob.o.i*17+ob.o.j*29)%P,x,z,r;
   if(s<W){x=ax+s;z=az;r=-1.5708}else if(s<W+D){x=bx;z=az+s-W;r=3.1416}else if(s<2*W+D){x=bx-(s-W-D);z=bz;r=1.5708}else{x=ax;z=bz-(s-2*W-D);r=0}
   ob.carro.position.set(x,0,z);ob.carro.rotation.y=r;ob.carro.visible=acabada;
-  ob.gente.forEach(g=>g.visible=acabada);animarInt(ob.int,()=>acabada,dt);if(ob.int.roda){const r=ob.int.roda;r.g.visible=acabada||ob.o.n>=partes(ob.o)-2;if(acabada)girarRoda(r,dt)}}}
+  ob.gente.forEach(g=>g.visible=acabada);animarInt(ob.int,ob.pal?e=>ob.o.n===undefined||e<ob.o.n||(e===ob.o.n&&ob.fim):()=>acabada,dt);if(ob.int.roda){const r=ob.int.roda;r.g.visible=acabada||ob.o.n>=partes(ob.o)-2;if(acabada)girarRoda(r,dt)}}}
 /* quem está a pé não entra no mar */
 function limitar(px,pz){if(!livreOn()){J.x=Math.max(-79,Math.min(81,J.x));J.z=Math.max(-182,Math.min(17,J.z));return}
  J.x=Math.max(XE[0]+.5,Math.min(XE[NX]-.5,J.x));J.z=Math.max(ZE[0]+.5,Math.min(ZE[NZ]-.5,J.z));

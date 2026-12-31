@@ -1,173 +1,196 @@
 /* O Grande Castelo da reconstrução livre: 100 etapas, uma por resposta certa.
-   Medidas locais em metros: 52 de frente (x) por 44 de fundo (z); a frente é o lado z=44. */
-const ANDARES=['térreo','1º andar','2º andar','3º andar','terraço','mirante'];
+   Lote de 64 x 64 m (local). A frente (portaria) é o lado z = 64.
+   Fosso, ponte, muralha com passeio, torres redondas, jardim com lago e o palácio ao fundo. */
 let PAL=null;
 function palacio(L,x,z,W,D){
- const ox=x+(W-52)/2,oz=z+8;
+ const ox=x+(W-64)/2,oz=z+(D-64)/2;
  const P=PAL={nomes:[],spots:[],andar:[],seats:[],quadros:[]};
- const nivel=a=>a*5; /* altura do piso de cada andar */
- /* uma etapa: tudo o que for criado dentro de fn pertence a ela; onde = [x, andar, z] do bloco ? */
- const etapa=(nome,onde,fn)=>{const de=L.length,e=P.nomes.length+1;P.nomes.push(nome);P.spots.push([ox+onde[0],nivel(onde[1]),oz+onde[2]]);P.andar.push(onde[1]);fn(e);for(let k=de;k<L.length;k++)L[k].e=e};
+ let E=0;
+ const etapa=(nome,onde,fn)=>{const de=L.length;E=P.nomes.push(nome);P.spots.push([ox+onde[0],onde[1],oz+onde[2]]);P.andar.push(onde[1]/5);INT.q=E;const dg=INT.gente.length;fn(E);
+  /* etapa só de figuras: cada uma ganha sua base de pedra (toda etapa precisa de blocos para a magia) */
+  if(L.length===de)for(const g of INT.gente.slice(dg))caixa(L,'pedra',g.x-.5,g.y,g.z-.35,1,.07,.7,{solid:false});
+  if(L.length===de)caixa(L,'amarela',ox+onde[0]-.3,onde[1],oz+onde[2]-.3,.6,.05,.6,{solid:false});
+  for(let k=de;k<L.length;k++)L[k].e=E};
  const C=(t,a,y,b,w,h,d,solid=true)=>caixa(L,t,ox+a,y,oz+b,w,h,d,{solid});
  const liso=(t,a,y,b,w,h,d)=>C(t,a,y,b,w,h,d,false);
+ const F=(t,a,y,b,w,h,d,solid=true,p=2)=>B(L,t,ox+a,y,oz+b,w,h,d,{solid},p);
+ /* figuras e objetos 3D em pé (imagens), telas nas paredes e portas que abrem */
+ const G=(img,a,y,b,h)=>gente(img,ox+a,oz+b,y,h);
+ const T=(img,a,y,b,w,h,lado)=>tela(img,ox+a,y,oz+b,w,h,{s:0,n:Math.PI,l:Math.PI/2,o:-Math.PI/2}[lado]);
+ const PT=(a,b,w,h,ry=0,y=0)=>porta(ox+a,oz+b,w,h,ry,y);
+ const sent=(a,y,b,yaw)=>P.seats.push({x:ox+a,y,z:oz+b,yaw,e:E});
 
- /* ---------- paredes ---------- */
- /* parede de 1 m em blocos, ao longo de x (eixo 'x') ou de z; vao(i,k) diz onde não há bloco */
- const parede=(eixo,fixo,de,ate,y0,alt,t,vao)=>{for(let i=de;i<ate;i++)for(let k=0;k<alt;k++){if(vao&&vao(i,k))continue;const cor=typeof t==='function'?t(i,k):t;eixo==='x'?C(cor,i,y0+k,fixo,1,1,1):C(cor,fixo,y0+k,i,1,1,1)}};
- const janelaEm=(i,de,ate)=>i>de+1&&i<ate-2&&(i-de)%5>=2&&(i-de)%5<=3;
- const externa=(a,lado)=>{const y=nivel(a),eixo=lado==='s'||lado==='n'?'x':'z',fixo={s:43,n:0,o:0,l:51}[lado],de=eixo==='x'?0:1,ate=eixo==='x'?52:43;
-  const porta=(i,k)=>a===0&&lado==='s'&&i>=23&&i<29&&k<4;
-  parede(eixo,fixo,de,ate,y,5,(i,k)=>k===4?'ocre':(i===de||i===ate-1?'ocre':'pedra'),(i,k)=>porta(i,k)||(janelaEm(i,de,ate)&&(k===1||k===2)));
-  /* peitoril de madeira em cada janela */
-  const fora={s:.95,n:-.15,o:-.15,l:.95}[lado];for(let i=de;i<ate;i++)if(janelaEm(i,de,ate)&&!porta(i,1)){eixo==='x'?liso('madeira',i,y+.95,fixo+fora,1,.12,.2):liso('madeira',fixo+fora,y+.95,i,.2,.12,1)}
-  if(a===0&&lado==='s'){C('porta',22,0,44,1,4,.25);C('porta',29,0,44,1,4,.25);for(const i of[21,30.4]){C('metal',i,0,44.3,.3,3,.3);C('luz',i-.15,3,44.15,.6,.6,.6)}}
-  if(a>0&&lado==='s')for(let i=9.3;i<50;i+=10)liso('bandeira',i,y+1.2,44,1.4,3,.1)};
- const CORES=['branca','rosa','azul','amarela'];
- /* paredes do salão, com porta para as salas da frente e do fundo */
- const divisoria=(a,X)=>parede('z',X,1,43,nivel(a),5,(i,k)=>k===4?'ocre':CORES[a],(i,k)=>k<3&&((i>=37&&i<40)||(i>=3&&i<6)));
- const meio=a=>{for(const[de,ate,vao]of[[1,17,8],[35,51,41]])parede('x',21,de,ate,nivel(a),5,(i,k)=>k===4?'ocre':CORES[a],(i,k)=>k<3&&i>=vao&&i<vao+3)};
-
- /* ---------- pisos (com os vãos das escadas) e escadas ---------- */
+ /* ---------- peças ---------- */
+ /* parede em blocos de 1 m; vaos = [de, ate, y0, y1] ao longo do eixo */
+ const parede=(eixo,fixo,de,ate,y0,y1,t='muralha',vaos=[])=>{for(let i=de;i<ate;i++)for(let y=y0;y<y1;y++){if(vaos.some(v=>i+.5>v[0]&&i+.5<v[1]&&y+.5>v[2]&&y+.5<v[3]))continue;const cor=typeof t==='function'?t(i,y):t;eixo==='x'?C(cor,i,y,fixo,1,1,1):C(cor,fixo,y,i,1,1,1)}};
+ /* piso fino com vãos (escadas); topo = y */
  const laje=(y,t,x0,x1,z0,z1,vaos=[])=>{const cortes=(ini,fim,l)=>[...new Set([ini,fim,...l.filter(v=>v>ini&&v<fim)])].sort((p,q)=>p-q);
   const X=cortes(x0,x1,vaos.flatMap(v=>[v[0],v[1]])),Z=cortes(z0,z1,vaos.flatMap(v=>[v[2],v[3]]));
   for(let i=0;i<X.length-1;i++)for(let j=0;j<Z.length-1;j++){const mx=(X[i]+X[i+1])/2,mz=(Z[j]+Z[j+1])/2;if(vaos.some(v=>mx>v[0]&&mx<v[1]&&mz>v[2]&&mz<v[3]))continue;
-   for(let a=X[i];a<X[i+1]-.01;a+=2)for(let b=Z[j];b<Z[j+1]-.01;b+=2)C(t,a,y,b,Math.min(2,X[i+1]-a),.4,Math.min(2,Z[j+1]-b))}};
- /* escada de 10 degraus: sobe para o norte a partir de z0 */
- const escada=(x0,z0,base)=>{for(let k=0;k<10;k++){const b=z0-(k+1)*.6;C(k%2?'calcada':'pedra',x0,base,b,2.5,(k+1)*.5,.6);liso('bandeira',x0+.7,base+(k+1)*.5,b,1.1,.03,.6)}};
- const guarda=(x0,z0,y,lado)=>{const gx=lado>0?x0+2.5:x0-.2;C('madeira',gx,y,z0-6,.2,1,6);C('madeira',x0,y,z0,2.5,1,.2)};
- /* [x, z0] das escadas do térreo ao terraço */
- const ESCADAS=[[18,34],[31.5,34],[18,16],[31.5,16]],vao=([a,b])=>[a,a+2.5,b-6,b];
+   for(let a=X[i];a<X[i+1]-.01;a+=2)for(let b=Z[j];b<Z[j+1]-.01;b+=2)C(t,a,y-.4,b,Math.min(2,X[i+1]-a),.4,Math.min(2,Z[j+1]-b))}};
+ /* escada de n degraus de .5, subindo para o norte (z menor) a partir de z0 */
+ const escada=(x0,z0,base,larg,n=10,prof=.5,t='muralha')=>{for(let k=0;k<n;k++){const b=z0-(k+1)*prof;C(t,x0,base,b,larg,(k+1)*.5,prof);liso('bandeira',x0+larg/2-.5,base+(k+1)*.5,b,1,.03,prof)}};
+ /* cilindro oco de blocos: torres redondas */
+ const anel=(cx,cz,r,y0,y1,t,vao,r0=r-1)=>{for(let i=Math.floor(cx-r);i<cx+r;i++)for(let j=Math.floor(cz-r);j<cz+r;j++){const dx=i+.5-cx,dz=j+.5-cz,d=Math.hypot(dx,dz);if(d>r+.15||d<=r0+.05)continue;for(let y=y0;y<y1;y++){if(vao&&vao(dx,dz,y,i,j))continue;C(typeof t==='function'?t(y,i,j):t,i,y,j,1,1,1)}}};
+ const cone=(cx,cz,r,y,t='ardosia')=>{let k=0;for(let q=r;q>.7;q-=.7,k++)anel(cx,cz,q,y+k,y+k+1,t,null,Math.max(0,q-1.5));liso('metal',cx-.1,y+k,cz-.1,.2,2.4,.2);liso('bandeira',cx+.1,y+k+1.3,cz-.05,1.8,1,.1)};
+ /* telhado de duas águas com o cume ao longo de z, sobre x0..x1 */
+ const aguas=(x0,x1,z0,z1,y,t='ardosia')=>{let k=0;for(let a=x0,b=x1;b-a>0;a++,b--,k++){const yy=y+k*.8;if(b-a<=2){F(t,a,yy,z0,b-a,.8,z1-z0,true,3);break}F(t,a,yy,z0,1,.8,z1-z0,true,3);F(t,b-1,yy,z0,1,.8,z1-z0,true,3);if(b-a>2){F('muralha',a+1,yy,z0,b-a-2,.8,1);F('muralha',a+1,yy,z1-1,b-a-2,.8,1)}}};
+ const mesa=(y,a,b,w,d,t='madeira')=>{C(t,a,y+.8,b,w,.15,d);for(const p of[a+.1,a+w-.3])for(const q of[b+.1,b+d-.3])liso('madeira',p,y,q,.2,.8,.2)};
+ const banco=(y,a,b,dir,lug=3,cor='madeira')=>{const X=dir==='s'||dir==='n',w=lug*.8;C(cor,a,y,b,X?w:.6,.45,X?.6:w);
+  C(cor,dir==='l'?a-.15:dir==='o'?a+.6:a,y+.45,dir==='s'?b-.15:dir==='n'?b+.6:b,X?w:.15,.7,X?.15:w,false);
+  for(let k=0;k<lug;k++)sent(X?a+k*.8+.4:a+.3,y,X?b+.3:b+k*.8+.4,{s:Math.PI,n:0,l:-Math.PI/2,o:Math.PI/2}[dir])};
+ const tapete=(y,a,b,w,d,cor='bandeira')=>{const h=y?y:.1;liso('amarela',a,h,b,w,.03,d);liso(cor,a+.3,h+.02,b+.3,w-.6,.03,d-.6)};
+ const lustre=(cx,y,cz,r=1.2)=>{liso('metal',cx-.05,y,cz-.05,.1,1.6,.1);liso('metal',cx-r,y,cz-.06,2*r,.1,.12);liso('metal',cx-.06,y,cz-r,.12,.1,2*r);for(const[p,q]of[[-r,0],[r,0],[0,-r],[0,r],[-r*.6,-r*.6],[r*.6,r*.6],[-r*.6,r*.6],[r*.6,-r*.6]])liso('luz',cx+p-.13,y+.1,cz+q-.13,.26,.35,.26)};
+ const tocha=(a,y,b)=>{liso('madeira',a-.07,y,b-.07,.14,.6,.14);liso('luz',a-.14,y+.6,b-.14,.28,.35,.28)};
+ const coluna=(cx,cz,h)=>{C('pedra',cx-.7,0,cz-.7,1.4,.4,1.4);F('branca',cx-.45,.4,cz-.45,.9,h-.8,.9);C('ocre',cx-.7,h-.4,cz-.7,1.4,.4,1.4)};
+ const barril=(y,cx,cz)=>{C('madeira',cx-.45,y,cz-.45,.9,1.2,.9);liso('metal',cx-.48,y+.25,cz-.48,.96,.08,.96);liso('metal',cx-.48,y+.85,cz-.48,.96,.08,.96)};
+ const estante=(y,a,b,len,eixo)=>{const X=eixo==='x';C('madeira',a,y,b,X?len:.5,3,X?.5:len);for(let n=0;n<3;n++)for(let k=.15;k<len-.3;k+=.34){const cor=['azul','bandeira','grama','amarela','rosa','ocre','branca'][(Math.round(k*3)+n*2)%7],h=.55+(Math.round(k*7)%3)*.08;
+   X?(liso(cor,a+k,y+.25+n*.95,b+.47,.24,h,.1),liso(cor,a+k,y+.25+n*.95,b-.07,.24,h,.1)):(liso(cor,a+.47,y+.25+n*.95,b+k,.1,h,.24),liso(cor,a-.07,y+.25+n*.95,b+k,.1,h,.24))}};
+ const muda=(a,b)=>{C('tijolo',a-.35,0,b-.35,.7,.5,.7);liso('folhas',a-.45,.5,b-.45,.9,.8,.9)};
+ const bandeira=(a,y,b,h=4)=>{liso('bandeira',a-.7,y,b,1.4,h,.1);liso('amarela',a-.3,y+h*.45,b+.06,.6,.9,.05)};
 
- /* ---------- móveis ---------- */
- /* dir = para onde olha quem usa o móvel: 's' (frente, +z), 'n', 'l' (+x), 'o' */
- const YAW={s:Math.PI,n:0,l:-Math.PI/2,o:Math.PI/2};
- const peca=(cx,cz,dir,t,u,y,v,w,h,d,solid=true)=>{/* u = lado, v = para a frente, medidos do centro */
-  let a,b,wx=w,dz=d;if(dir==='s'){a=cx+u;b=cz+v}else if(dir==='n'){a=cx-u-w;b=cz-v-d}else if(dir==='l'){a=cx+v;b=cz-u-w;wx=d;dz=w}else{a=cx-v-d;b=cz+u;wx=d;dz=w}return C(t,a,y,b,wx,h,dz,solid)};
- const assento=(e,cx,cz,dir,y)=>P.seats.push({x:ox+cx,y,z:oz+cz,yaw:YAW[dir],e});
- const sofa=(e,a,cx,cz,dir,cor='bandeira',lug=3)=>{const y=nivel(a),w=lug*1.1;
-  peca(cx,cz,dir,'madeira',-w/2,y,-.55,w,.15,1.1);peca(cx,cz,dir,cor,-w/2,y+.15,-.55,w,.35,1.1);peca(cx,cz,dir,cor,-w/2,y+.5,-.75,w,.8,.3);
-  for(const u of[-w/2-.3,w/2])peca(cx,cz,dir,cor,u,y,-.75,.3,.85,1.3);
-  for(let k=0;k<lug;k++){const u=-w/2+k*1.1+.55,[du,dv]=dir==='s'?[u,0]:dir==='n'?[-u,0]:dir==='l'?[0,-u]:[0,u];assento(e,cx+du,cz+dv,dir,y)}};
- const cadeira=(e,a,cx,cz,dir,cor='bandeira')=>{const y=nivel(a);peca(cx,cz,dir,'madeira',-.3,y,-.3,.6,.45,.6);peca(cx,cz,dir,cor,-.3,y+.45,-.3,.6,.08,.6,false);peca(cx,cz,dir,'madeira',-.3,y+.45,-.4,.6,.85,.1,false);assento(e,cx,cz,dir,y)};
- const mesa=(a,x0,z0,w,d,t='madeira')=>{const y=nivel(a);C(t,x0,y+.8,z0,w,.15,d);for(const p of[x0+.1,x0+w-.3])for(const q of[z0+.1,z0+d-.3])liso('madeira',p,y,q,.2,.8,.2)};
- const tapete=(a,x0,z0,w,d,cor='bandeira',borda='amarela')=>{const y=nivel(a)+(a?0:.1);liso(borda,x0,y,z0,w,.03,d);liso(cor,x0+.3,y+.02,z0+.3,w-.6,.03,d-.6)};
- const planta=(a,cx,cz)=>{const y=nivel(a);C('ocre',cx-.35,y,cz-.35,.7,.6,.7);liso('folhas',cx-.5,y+.6,cz-.5,1,.9,1);liso('rosa',cx-.15,y+1.5,cz-.15,.3,.3,.3)};
- const lustre=(a,cx,cz)=>{const y=nivel(a);liso('metal',cx-.05,y+3.9,cz-.05,.1,.7,.1);liso('metal',cx-.8,y+3.85,cz-.06,1.6,.08,.12);liso('metal',cx-.06,y+3.85,cz-.8,.12,.08,1.6);for(const[p,q]of[[-.8,0],[.8,0],[0,-.8],[0,.8],[0,0]])liso('luz',cx+p-.13,y+3.93,cz+q-.13,.26,.3,.26)};
- const estante=(a,x0,z0,len,eixo)=>{const y=nivel(a),X=eixo==='x';C('madeira',x0,y,z0,X?len:.5,3.2,X?.5:len);
-  for(let n=0;n<3;n++)for(let k=.15;k<len-.3;k+=.3){const cor=['azul','bandeira','grama','amarela','rosa','ocre','branca'][(Math.round(k*3)+n*2)%7],h=.55+(Math.round(k*7)%3)*.08;
-   X?liso(cor,x0+k,y+.25+n,z0+.48,.22,h,.1):liso(cor,x0+.48,y+.25+n,z0+k,.1,h,.22)}
-  /* a frente das estantes viradas para o outro lado */
-  if(!X&&x0>26)for(let n=0;n<3;n++)for(let k=.15;k<len-.3;k+=.3)liso(['azul','bandeira','grama','amarela'][(Math.round(k*3)+n)%4],x0-.08,y+.25+n,z0+k,.1,.6,.22)};
- const cama=(a,x0,z0,cor,w=3)=>{const y=nivel(a);C('madeira',x0,y,z0,w,.5,3.6);C('branca',x0+.15,y+.5,z0+.2,w-.3,.3,3.2);liso(cor,x0+.1,y+.8,z0+1.4,w-.2,.08,2);C('madeira',x0,y+.5,z0-.2,w,1.4,.25);for(let k=.35;k+1<w;k+=1.3)liso('branca',x0+k,y+.8,z0+.35,1,.2,.7);for(const p of[x0,x0+w-.2])liso('metal',p,y+.5,z0+3.45,.2,2.2,.2);liso(cor,x0,y+2.7,z0+3.3,w,.15,.4)};
- const lareira=(a,x0,z0,dir)=>{const y=nivel(a),X=dir==='s'||dir==='n';const Q=(t,u,h0,w,h,prof,av=0,s=true)=>X?C(t,x0+u,y+h0,dir==='s'?z0+av:z0+.8-prof-av,w,h,prof,s):C(t,dir==='l'?x0+av:x0+.8-prof-av,y+h0,z0+u,prof,h,w,s);
-  Q('tijolo',0,0,.6,2.2,.8);Q('tijolo',2.4,0,.6,2.2,.8);Q('pedra',-.2,2.2,3.4,.35,1);Q('tijolo',.6,2.55,1.8,2,.6);Q('asfalto',.6,0,1.8,1.5,.2);Q('madeira',.9,.1,1.2,.2,.4,.2,false);Q('luz',1.1,.3,.8,.6,.25,.3,false);Q('bandeira',1.3,.9,.4,.4,.2,.3,false)};
- const quadro=(e,img,a,b,h,dir,w,al)=>P.quadros.push({e,img,x:ox+a,y:h,z:oz+b,ry:{s:0,n:Math.PI,l:Math.PI/2,o:-Math.PI/2}[dir],w,h:al});
- const coluna=(a,cx,cz)=>{const y=nivel(a);C('pedra',cx-.6,y,cz-.6,1.2,.4,1.2);C('branca',cx-.4,y+.4,cz-.4,.8,3.9,.8);C('ocre',cx-.6,y+4.3,cz-.6,1.2,.3,1.2)};
- const barril=(a,cx,cz)=>{const y=nivel(a);C('madeira',cx-.45,y,cz-.45,.9,1.2,.9);liso('metal',cx-.48,y+.25,cz-.48,.96,.08,.96);liso('metal',cx-.48,y+.85,cz-.48,.96,.08,.96)};
- const armadura=(a,cx,cz)=>{const y=nivel(a);C('pedra',cx-.5,y,cz-.4,1,.3,.8);C('metal',cx-.3,y+.3,cz-.15,.22,.8,.3);C('metal',cx+.08,y+.3,cz-.15,.22,.8,.3);C('metal',cx-.4,y+1.1,cz-.22,.8,.8,.44);liso('metal',cx-.25,y+1.9,cz-.22,.5,.45,.44);liso('bandeira',cx-.08,y+2.35,cz-.15,.16,.3,.3)};
+ /* posições livres para o bloco ? */
+ const S1=[32,0,51],S2=[19,0,34],S3=[45,0,34],S4=[19,0,50],S5=[45,0,50],S6=[32,0,31.5],FORA=[32,0,62],
+  H1=[32,0,18],H2=[32,0,23],H3=[32,0,14.5],ME=[25.5,5,15],MD=[38.5,5,15];
+ const patio=k=>[S1,S2,S6,S3,S4,S5][k%6];
 
- /* ---------- as salas ---------- */
- /* cada sala: nome, [x, z] do bloco ?, [móveis, enfeites] */
- const SALAS=[
- /* térreo */
- [['Salão do trono',[26,30],
-   [e=>{C('pedra',20.5,0,1,11,.5,6);C('pedra',22,.5,1,8,.5,4);for(const a of[23.6,26.9]){C('ocre',a,1,1.8,1.5,.6,1.2);C('bandeira',a,1,1.3,1.5,3,.5);liso('amarela',a+.45,4,1.45,.6,.5,.3);for(const s of[-.2,1.5])liso('amarela',a+s,1.6,1.8,.2,.4,1.1);P.seats.push({x:ox+a+.75,y:1,z:oz+2.4,yaw:Math.PI,e})}
-     for(const b of[12,24,36]){coluna(0,21.5,b);coluna(0,30.5,b)}},
-    e=>{tapete(0,24.5,7,3,35);for(const b of[9,16,32,40]){armadura(0,19,b);armadura(0,33,b)}for(const a of[20,31])liso('bandeira',a,1,1.05,1,3.6,.1);quadro(e,'brasao.webp',26,1.1,3.2,'s',2.6,2.6)}]],
-  ['Sala de estar',[9,32],
-   [e=>{sofa(e,0,9,27,'s','azul',4);sofa(e,0,9,38,'n','azul',4);sofa(e,0,4,32,'l','azul',3);mesa(0,12.5,31,2,2);lareira(0,1,23,'l')},
-    e=>{tapete(0,5.5,29,7,7,'azul','branca');planta(0,2,41.5);planta(0,15.5,23.5);planta(0,15.5,41.5);estante(0,10,22,5,'x');quadro(e,'cidade0.jpg',5,22.1,2.6,'s',4,2.4)}]],
-  ['Sala de jantar',[9,19],
-   [e=>{mesa(0,4,8,10,3);for(let a=4.8;a<13.5;a+=1.6){cadeira(e,0,a,7.2,'s');cadeira(e,0,a,11.8,'n')}cadeira(e,0,3,9.5,'l','azul');cadeira(e,0,15,9.5,'o','azul')},
-    e=>{tapete(0,2.5,5.5,13,8);for(let a=4.6;a<13.5;a+=1.6)for(const b of[8.3,10.2]){liso('branca',a,.95,b,.55,.05,.55);liso(['ocre','rosa','amarela','grama'][Math.round(a)%4],a+.15,1,b+.15,.25,.2,.25)}for(const a of[6,9,12]){liso('metal',a,.95,9.4,.12,.5,.12);liso('luz',a-.04,1.45,9.36,.2,.25,.2)}barril(0,2,2);barril(0,3.2,2);planta(0,15.5,19.5);lareira(0,6,1,'s')}]],
-  ['Sala de música',[43,32],
-   [e=>{C('madeira',37,0,24,4,1.1,1.4);liso('branca',37.2,1.1,24.9,3.6,.08,.45);for(let k=0;k<12;k+=2)liso('asfalto',37.35+k*.28,1.18,24.9,.16,.04,.3);liso('madeira',37,1.1,24,4,.5,.8);cadeira(e,0,39,26.4,'n');sofa(e,0,46.5,27,'s','rosa',3);sofa(e,0,43,39.5,'n','rosa',4)},
-    e=>{tapete(0,39,30,8,7,'rosa','ocre');for(const a of[48,49.5]){C('madeira',a,0,35,.9,1.4,.9);liso('amarela',a+.2,1.4,35.2,.5,.9,.5)}planta(0,36.5,41.5);planta(0,49.5,23.5);quadro(e,'portal.jpg',46,22.1,2.6,'s',4,2.4)}]],
-  ['Cozinha',[43,11],
-   [e=>{C('pedra',49.6,0,3,1.4,1,14);for(const b of[4,7]){liso('asfalto',49.7,1,b,1.1,.06,1.1);liso('metal',49.9,1.06,b+.2,.7,.5,.7)}C('tijolo',37,0,1,3,2.2,1.6);liso('luz',37.8,.5,2.62,1.4,.8,.08);C('tijolo',37.8,2.2,1,1.4,2.4,1);mesa(0,40,7,6,2.4);for(let a=41;a<46;a+=1.8){cadeira(e,0,a,6.2,'s');cadeira(e,0,a,10.2,'n')}},
-    e=>{for(const[a,b]of[[36,18],[36,19.3],[37.3,19.3]])barril(0,a+.5,b+.5);C('madeira',44,0,19,4,2.4,1);for(let k=0;k<6;k++)liso(['ocre','amarela','bandeira','folhas'][k%4],44.3+k*.6,2.4,19.2,.4,.4,.4);for(let k=0;k<5;k++)liso(['ocre','rosa','amarela','grama','bandeira'][k],40.5+k*1.1,.95,8,.5,.3,.5);liso('madeira',36,3,1.05,14,.1,.5);for(let k=0;k<9;k++)liso(k%2?'metal':'ocre',36.5+k*1.5,3.1,1.1,.5,.55,.4)}]]],
- /* 1º andar */
- [['Galeria de arte',[26,30],
-   [e=>{for(const b of[14,22,38]){sofa(e,1,26,b,b===38?'n':'s','bandeira',3)}for(const a of[20,32])for(const b of[9,23]){C('branca',a-.5,5,b-.5,1,1.1,1);liso(['azul','amarela','rosa','ocre'][(a+b)%4],a-.3,6.1,b-.3,.6,.9,.6)}},
-    e=>{tapete(1,24,4,4,36);['cidade0.jpg','portal.jpg','subsolo.jpg'].forEach((img,k)=>{quadro(e,img,18.1,12+k*8,7.4,'l',4.4,2.6);quadro(e,img,33.9,12+k*8,7.4,'o',4.4,2.6)});quadro(e,'certificado.jpg',26,1.1,7.6,'s',4.4,3)}]],
-  ['Biblioteca',[9,32],
-   [e=>{estante(1,1,24,12,'z');estante(1,4,22,4,'x');estante(1,11,22,5,'x');estante(1,4,42.5,6,'x');mesa(1,11,28,3,5);for(const b of[29,32]){cadeira(e,1,10.2,b,'l');cadeira(e,1,14.8,b,'o')}},
-    e=>{sofa(e,1,8,39,'n','grama',3);tapete(1,6,29,4,7,'grama','madeira');for(const b of[29,31.5]){liso('metal',12.4,5.95,b,.1,.5,.1);liso('luz',12.3,6.45,b-.1,.3,.25,.3);liso('branca',11.4,5.95,b,.6,.06,.45)}planta(1,15.5,41.5);planta(1,2,23)}]],
-  ['Sala dos mapas',[9,19],
-   [e=>{mesa(1,5,7,8,5);for(const b of[8.5,10.5]){cadeira(e,1,4.2,b,'l');cadeira(e,1,13.8,b,'o')}},
-    e=>{liso('mar',5.2,5.96,7.2,7.6,.03,4.6);for(const[a,b,w,d,t]of[[6,8,2,1.6,'areia'],[8.6,8.4,1.4,2.6,'grama'],[10.5,7.8,1.8,1.2,'areia'],[6.4,10.4,1.6,1,'grama']])liso(t,a,5.99,b,w,.04,d);C('madeira',2,5,2,1,1,1);liso('azul',1.9,6,1.9,1.2,1.2,1.2);liso('grama',2.2,6.3,3.05,.6,.6,.1);estante(1,6,1,6,'x');quadro(e,'cidade0.jpg',1.1,11,7.4,'l',5,3)}]],
-  ['Quarto da rainha',[43,32],
-   [e=>{cama(1,46,24,'rosa',4);sofa(e,1,40,24,'s','rosa',3);C('madeira',49.6,5,32,1.4,3,4);liso('metal',49.55,6.2,33.9,.08,.6,.2)},
-    e=>{tapete(1,40,28,7,9,'rosa','branca');mesa(1,36,26,1.6,3);cadeira(e,1,38.4,27.5,'o','rosa');liso('vidro',36,5.95,26.6,.1,1.2,1.8);for(const b of[26.2,28.6])liso('amarela',36.7,5.95,b,.2,.35,.2);planta(1,49.5,41.5);planta(1,36.5,41.5);quadro(e,'rainha.webp',43,22.1,7.3,'s',1.8,3)}]],
-  ['Quarto do rei',[43,11],
-   [e=>{cama(1,45,2,'bandeira',5);C('madeira',36,5,1,4,3.2,1.2);mesa(1,44,4,.8,.8);mesa(1,50,4,.8,.8);sofa(e,1,39,17,'n','bandeira',3)},
-    e=>{tapete(1,42,7,8,9);for(const a of[44.2,50.2]){liso('metal',a,5.95,4.3,.1,.5,.1);liso('luz',a-.1,6.45,4.2,.3,.25,.3)}armadura(1,36.8,7);barril(1,50,19.8);planta(1,36.5,19.5);quadro(e,'rei.webp',43,20.9,7.3,'n',1.8,3)}]]],
- /* 2º andar */
- [['Salão de baile',[26,30],
-   [e=>{for(const b of[6,22,30,38])sofa(e,2,19.2,b,'l','amarela',3);for(const b of[14,22,38])sofa(e,2,32.8,b,'o','amarela',3);/* os vãos das escadas ficam livres */C('madeira',21,10,1,10,.6,4);C('madeira',23,10.6,1.4,2.6,1,1.2);cadeira(e,2,32.3,3,'s')},
-    e=>{for(let a=21;a<31;a+=2)for(let b=8;b<38;b+=2)liso((a+b)%4===1?'branca':'ocre',a,10,b,2,.02,2);for(const a of[20,31])for(const b of[8,38])planta(2,a,b);for(const a of[21,30])liso('bandeira',a,11,1.05,1.2,3.6,.1)}]],
-  ['Ateliê de arte',[9,32],
-   [e=>{for(const[a,b]of[[3,25],[7,25],[11,25]]){liso('madeira',a,10,b,.1,1.9,.1);liso('madeira',a+1.5,10,b,.1,1.9,.1);C('madeira',a,11,b,1.6,1.3,.12);liso('branca',a+.1,11.1,b+.12,1.4,1.1,.04);liso(['azul','bandeira','folhas'][(a+1)%3],a+.4,11.4,b+.17,.6,.5,.03)}mesa(2,12,37,4,2);cadeira(e,2,13,36.2,'s','azul');cadeira(e,2,15,39.8,'n','azul')},
-    e=>{for(let k=0;k<6;k++)liso(['azul','bandeira','folhas','amarela','rosa','ocre'][k],12.3+k*.6,10.95,37.6,.35,.4,.35);sofa(e,2,5,40,'n','azul',3);planta(2,2,23.5);planta(2,15.5,23.5);quadro(e,'portal.jpg',1.1,33,12.4,'l',5,3)}]],
-  ['Museu da cidade',[9,19],
-   [e=>{for(const a of[3,8,13])for(const b of[4,10]){C('branca',a,10,b,1.6,1,1.6);liso(['ocre','azul','amarela','rosa','bandeira','folhas'][(a+b)%6],a+.4,11,b+.4,.8,.8,.8)}sofa(e,2,9,16,'n','grama',4)},
-    e=>{for(const a of[3,8,13])for(const b of[4,10])liso('vidro',a+.1,11.8,b+.1,1.4,.08,1.4);quadro(e,'brasao.webp',5,1.1,12.6,'s',2,2);quadro(e,'cidade0.jpg',12,1.1,12.6,'s',4.6,2.6);quadro(e,'subsolo.jpg',1.1,13,12.4,'l',4.6,2.6);armadura(2,2,2);armadura(2,15.5,2)}]],
-  ['Quarto de hóspedes',[43,32],
-   [e=>{for(const b of[24,30])cama(2,47,b,'azul',3);sofa(e,2,40,40,'n','amarela',3);C('madeira',36,10,23,3,2.8,1)},
-    e=>{tapete(2,40,29,6,7,'amarela','azul');mesa(2,40,23,3,1.4);cadeira(e,2,41.5,25,'n','amarela');planta(2,49.5,36);planta(2,36.5,41.5);quadro(e,'portal.jpg',44,22.1,12.4,'s',3.6,2.2)}]],
-  ['Quarto das crianças',[43,11],
-   [e=>{for(const a of[36.5,40,43.5])cama(2,a,2,['amarela','azul','rosa'][Math.round((a-36.5)/3.5)],2);sofa(e,2,39,18,'n','azul',3)},
-    e=>{tapete(2,40,8,8,8,'folhas','amarela');for(const[a,b,t]of[[41,13,'azul'],[41.7,13,'bandeira'],[41.35,13.3,'amarela'],[46,9,'rosa'],[46.8,9.4,'azul']])liso(t,a,10.06,b,.6,.6,.6);C('madeira',49.6,10,6,1.4,2,5);for(let k=0;k<4;k++)liso(['bandeira','azul','amarela','folhas'][k],49.8,12,6.4+k*1.1,.7,.6,.7);planta(2,49.5,19.5)}]]],
- /* 3º andar */
- [['Salão de descanso',[26,14],
-   [e=>{for(const b of[22,38]){sofa(e,3,24,b,b===22?'s':'n','azul',4)}sofa(e,3,20,26,'l','azul',3);sofa(e,3,32,26,'o','azul',3);mesa(3,24.5,29,3,2);for(const a of[22.5,29.5])sofa(e,3,a,3,'s','rosa',3)},
-    e=>{tapete(3,21,20,10,20,'branca','azul');for(const a of[20,32])for(const b of[5,40])planta(3,a,b);for(const b of[12,18]){C('madeira',20,15,b-.5,1,.6,1);liso('luz',20.3,15.6,b-.2,.4,.6,.4)}quadro(e,'subsolo.jpg',33.9,7,17.4,'o',4.4,2.6)}]],
-  ['Sala de jogos',[9,32],
-   [e=>{C('madeira',5,15,25,7,.8,3.6);liso('grama',5.3,15.8,25.3,6.4,.1,3);for(const[a,b]of[[5,25],[11.6,25],[5,28.2],[11.6,28.2]])liso('metal',a,15.8,b,.4,.2,.4);mesa(3,4,37,2.4,2.4);for(const[a,b,d]of[[5.2,36.2,'s'],[5.2,40.2,'n'],[3.2,38.2,'l'],[7.2,38.2,'o']])cadeira(e,3,a,b,d)},
-    e=>{for(const[a,b,t]of[[7,26,'bandeira'],[8.2,27,'amarela'],[9,26.2,'branca']])liso(t,a,15.9,b,.25,.25,.25);for(let a=0;a<4;a++)for(let b=0;b<4;b++)liso((a+b)%2?'asfalto':'branca',4.4+a*.4,15.96,37.4+b*.4,.4,.03,.4);sofa(e,3,13,40,'n','grama',3);barril(3,15.5,23.5);planta(3,2,23.5)}]],
-  ['Sala do conselho',[9,19],
-   [e=>{mesa(3,5,6,8,6);for(let a=6;a<13;a+=2){cadeira(e,3,a,5.2,'s');cadeira(e,3,a,12.8,'n')}cadeira(e,3,4.2,9,'l');cadeira(e,3,13.8,9,'o')},
-    e=>{tapete(3,3,4,12,11);for(let a=6;a<13;a+=2)for(const b of[6.5,11])liso('branca',a-.25,15.96,b,.5,.04,.4);for(const a of[3,14.5]){liso('metal',a,15,2,.15,2.8,.15);liso('bandeira',a+.15,16.6,2,1,1.1,.08)}quadro(e,'brasao.webp',9,1.1,17.4,'s',2.6,2.6);planta(3,15.5,19.5)}]],
-  ['Observatório',[43,32],
-   [e=>{C('pedra',46,15,25,3,.5,3);liso('metal',47.3,15.5,26.3,.4,1.2,.4);for(let k=0;k<5;k++)liso(k===4?'vidro':'ocre',47.1+k*.45,16.5+k*.3,26.2-k*.1,.6,.6,.6);mesa(3,37,24,4,2);cadeira(e,3,39,27,'n','azul');sofa(e,3,43,40,'n','azul',4)},
-    e=>{liso('cabos',37.2,15.96,24.2,3.6,.03,1.6);for(const[a,b]of[[37.6,24.5],[38.8,25],[40,24.6]])liso('luz',a,16,b,.18,.04,.18);estante(3,49.5,32,5,'z');C('madeira',36,15,36,1,1,1);liso('azul',35.9,16,35.9,1.2,1.2,1.2);planta(3,49.5,41.5)}]],
-  ['Jardim de inverno',[43,15],
-   [e=>{for(const[a,b,w,d]of[[36,1,14,1.6],[49.4,4,1.6,14]]){C('pedra',a,15,b,w,.6,d);for(let k=.3;k<Math.max(w,d)-.6;k+=1.3)liso('folhas',w>d?a+k:a+.3,15.6,w>d?b+.3:b+k,1,.9,1)}sofa(e,3,39,19,'n','grama',3);sofa(e,3,46,19,'n','grama',3)},
-    e=>{B(L,'pedra',ox+40,15,oz+7,6,.5,6);liso('mar',40.6,15.5,7.6,4.8,.05,4.8);C('pedra',42.6,15.5,9.6,.8,1.4,.8);liso('mar',42.2,16.9,9.2,1.6,.25,1.6);for(let k=0;k<12;k++)liso(['rosa','amarela','bandeira','branca'][k%4],36.4+k*1.1,16.5,1.6,.35,.35,.35);planta(3,36.5,7);planta(3,36.5,13)}]]]
- ];
+ /* ===== 1. fosso, muralha, torres e portaria ===== */
+ etapa('Fosso com água',FORA,()=>{for(const[a,b,w,d]of[[1,1,62,3],[1,56,62,3],[1,4,3,52],[60,4,3,52]]){F('mar',a,.02,b,w,.1,d,false,3);}
+  for(const[a,b,w,d]of[[.6,.6,62.8,.4],[.6,59,28,.4],[35.4,59,28,.4],[.6,1,.4,58],[63,1,.4,58]])F('pedra',a,0,b,w,.3,d,false,3)});
+ etapa('Ponte levadiça',FORA,()=>{for(let b=55;b<60;b++)F('madeira',29,0,b,6,.16,.92,false,2);for(const a of[29,34.75]){liso('metal',a,0,59.6,.25,1.4,.25);for(let k=0;k<8;k++)liso('metal',a,1.3+k*.48,59.6-k*.55,.14,.5,.14)}});
+ etapa('Calçamento do pátio',FORA,()=>{for(let a=8;a<56;a+=2)for(let b=29;b<53;b+=2)C((a>=30&&a<34)||(b>=29&&b<33)?'calcada':'grama',a,0,b,2,.08,2,false);F('calcada',29,0,53,6,.09,3,false)});
+ const muro=(a,b,w,d)=>F('muralha',a,0,b,w,6,d,true,2);
+ etapa('Muralha da frente',patio(1),()=>{muro(11,53,13,2);muro(40,53,13,2)});
+ etapa('Muralha do fundo',patio(2),()=>muro(11,5,42,2));
+ etapa('Muralha do lado esquerdo',patio(3),()=>muro(6,10,2,40));
+ etapa('Muralha do lado direito',patio(4),()=>muro(56,10,2,40));
+ const TORRES=[[7,6,'do fundo, à esquerda'],[57,6,'do fundo, à direita'],[7,54,'da frente, à esquerda'],[57,54,'da frente, à direita']];
+ TORRES.forEach(([cx,cz,n],k)=>etapa(`Torre ${n}`,patio(k),()=>{const ix=cx<32?1:-1,iz=cz<32?1:-1;
+  anel(cx,cz,4,0,13,(y,i,j)=>y===12&&(i+j)%2?'pedra':'muralha',(dx,dz,y)=>{const d=Math.hypot(dx,dz);
+   if(y<3&&(dx*ix+dz*iz)/(d*1.414)>.86)return true;                      /* porta para o pátio */
+   if(y>=6&&y<9&&((dx*ix>0&&Math.abs(dz)<1.2)||(dz*iz>0&&Math.abs(dx)<1.2)))return true; /* passagem do passeio */
+   return (y===3||y===10)&&(Math.abs(dx)<.9||Math.abs(dz)<.9)});          /* janelas */
+  for(let i=cx-3;i<cx+3;i++)for(let j=cz-3;j<cz+3;j++)if(Math.hypot(i+.5-cx,j+.5-cz)<=3.1)C('madeira',i,5.6,j,1,.4,1)}));
+ TORRES.forEach(([cx,cz,n],k)=>etapa(`Telhado da torre ${n}`,patio(k+2),()=>cone(cx,cz,4.9,13)));
+ etapa('Portaria: as duas torres da entrada',patio(0),()=>{for(const a of[24,35]){for(let y=0;y<11;y++)for(let i=a;i<a+5;i++)for(let b=51;b<57;b++){if(i>a&&i<a+4&&b>51&&b<56)continue;
+     if(y>=6&&y<9&&b>=53&&b<55)continue;if((y===3||y===9)&&i===a+2&&(b===51||b===56))continue;C(y===10?'pedra':'muralha',i,y,b,1,1,1)}
+   F('madeira',a+1,5.6,52,3,.4,4)}});
+ etapa('Arco e grade levadiça',patio(0),()=>{F('muralha',29,5,53,6,1,2);F('pedra',29,5,55,6,1,.3);for(let a=29.2;a<35;a+=.9)liso('metal',a,3.9,54.6,.14,1.1,.14);for(const y of[4.2,4.8])liso('metal',29,y,54.6,6,.1,.1);for(const a of[28.6,35.4]){tocha(a,2.2,57.2)}PT(30.5,53.2,3,4,0);PT(33.5,53.2,3,4,Math.PI)});
+ etapa('Ameias das muralhas e das torres',patio(1),()=>{for(let i=11;i<53;i+=2){C('muralha',i,6,5,1,1,.6);if(i<23||i>40)C('muralha',i,6,54.4,1,1,.6)}for(let j=10;j<50;j+=2){C('muralha',6,6,j,.6,1,1);C('muralha',57.4,6,j,.6,1,1)}
+   for(const a of[24,35])for(let i=a;i<a+5;i+=2){C('pedra',i,11,51,1,.8,1);C('pedra',i,11,56,1,.8,1)}});
+ const subirMuro=(a)=>{escada(a,29.2,0,2,12,.6);F('muralha',a,5.6,20,2,.4,2)};
+ etapa('Escada da muralha (esquerda)',S2,()=>subirMuro(8));
+ etapa('Escada da muralha (direita)',S3,()=>subirMuro(54));
+ etapa('Sentinelas e estandartes',patio(0),()=>{for(const[a,b]of[[9,15],[55,15],[16,54],[48,54]])G('guarda',a,6,b,1.85);for(const a of[26.5,37.5])bandeira(a,5,57.02,4.5);for(const a of[27.5,36.5])G('guarda',a,0,58,1.85)});
 
- /* ---------- as 100 etapas, na ordem de construção ---------- */
- etapa('Chão do térreo',[26,0,50],()=>{for(let a=0;a<52;a+=2)for(let b=0;b<44;b+=2)C('calcada',a,0,b,2,.1,2,false);for(let a=22;a<30;a+=2)C('pedra',a,0,44,2,.1,2,false)});
- const corredor=[[26,26],[23,20],[29,38],[26,9],[24,16]];
- for(let a=0;a<4;a++){
-  const nome=ANDARES[a],hall=k=>[corredor[k%5][0],a,corredor[k%5][1]],fora=k=>[[26,0,50],[12,0,49],[40,0,49],[20,0,48]][k%4];
-  [['s','da frente'],['n','do fundo'],['o','do lado esquerdo'],['l','do lado direito']].forEach(([l,n],k)=>etapa(`Muralha ${n} (${nome})`,a?hall(k):fora(k),()=>externa(a,l)));
-  etapa(`Parede esquerda do salão (${nome})`,hall(4),()=>divisoria(a,17));
-  etapa(`Parede direita do salão (${nome})`,hall(1),()=>divisoria(a,34));
-  etapa(`Paredes das salas (${nome})`,hall(2),()=>meio(a));
-  SALAS[a].forEach(([sala,[cx,cz],[moveis,enfeites]])=>{etapa(`${sala}: móveis`,[cx,a,cz],moveis);etapa(`${sala}: enfeites`,[cx,a,cz],enfeites)});
-  etapa(`Lustres (${nome})`,hall(3),()=>{for(const[p,q]of[[26,12],[26,32],[9,11],[9,32],[43,11],[43,32]])lustre(a,p,q)});
-  etapa(a<3?`Piso do ${ANDARES[a+1]}`:'Laje do terraço',hall(0),()=>laje(nivel(a+1)-.4,a===3?'pedra':a===1?'calcada':'madeira',1,51,1,43,[vao(ESCADAS[a])]));
-  etapa(a<3?`Escada para o ${ANDARES[a+1]}`:'Escada para o terraço',hall(2),()=>{const[ex,ez]=ESCADAS[a];escada(ex,ez,nivel(a));guarda(ex,ez,nivel(a+1),ex<26?1:-1)});
- }
- /* terraço, torres e mirante (y = 20) */
- const terraco=[[26,4,9],[12,4,22],[40,4,22],[13,4,33],[39,4,33]],T=k=>terraco[k%5];
- const ameia=(eixo,fixo,de,ate)=>{for(let i=de;i<ate;i++){eixo==='x'?C('pedra',i,20,fixo,1,1,1):C('pedra',fixo,20,i,1,1,1);if(i%2===0)eixo==='x'?C('ocre',i,21,fixo,1,.6,1):C('ocre',fixo,21,i,1,.6,1)}};
- etapa('Ameias da frente e do fundo',T(0),()=>{ameia('x',43,0,52);ameia('x',0,0,52)});
- etapa('Ameias dos lados',T(1),()=>{ameia('z',0,1,43);ameia('z',51,1,43)});
- const TORRES=[[0,0,'do fundo, à esquerda'],[44,0,'do fundo, à direita'],[0,36,'da frente, à esquerda'],[44,36,'da frente, à direita']];
- TORRES.forEach(([tx,tz,n],k)=>etapa(`Torre ${n}`,T(k+1),()=>{const dentroX=tx?0:7,dentroZ=tz?0:7;
-  for(let i=0;i<8;i++)for(let j=0;j<8;j++){if(i>0&&i<7&&j>0&&j<7)continue;for(let h=0;h<5;h++){const meioI=i>=3&&i<=4,meioJ=j>=3&&j<=4;
-    if(h<3&&((i===dentroX&&meioJ)||(j===dentroZ&&meioI)))continue;if((h===1||h===2)&&(meioI||meioJ))continue;C(h===4?'ocre':'pedra',tx+i,20+h,tz+j,1,1,1)}}}));
- TORRES.forEach(([tx,tz,n],k)=>etapa(`Telhado da torre ${n}`,T(k+2),()=>{telhado(L,'telha',ox+tx-.5,oz+tz-.5,9,9,25);liso('metal',tx+3.9,29,tz+3.9,.2,2.4,.2);liso('bandeira',tx+4.1,30.2,tz+3.95,1.8,1.1,.1)}));
- etapa('Sala da torre principal',T(0),()=>{for(let i=19;i<33;i++)for(let j=18;j<34;j++){if(i>19&&i<32&&j>18&&j<33)continue;for(let h=0;h<5;h++){if(j===18&&i>=24&&i<28&&h<3)continue;const jan=(h===1||h===2)&&((j===33&&(i-19)%4>=2&&i<31)||((i===19||i===32)&&(j-18)%4>=2&&j<31));if(!jan)C(h===4?'ocre':'pedra',i,20+h,j,1,1,1)}}sofa(P.nomes.length,4,26,31,'n','bandeira',4)});
- etapa('Piso do mirante',[26,4,26],()=>laje(24.6,'madeira',19,33,18,34,[[20,22.5,26,32]]));
- etapa('Escada do mirante',[26,4,26],()=>{escada(20,32,20);guarda(20,32,25,1)});
- etapa('Guarda-corpo e colunas do mirante',[27,5,24],e=>{for(let i=19;i<33;i++){C('pedra',i,25,18,1,1,1);C('pedra',i,25,33,1,1,1)}for(let j=19;j<33;j++){C('pedra',19,25,j,1,1,1);C('pedra',32,25,j,1,1,1)}for(const[p,q]of[[19,18],[32,18],[19,33],[32,33]])C('branca',p,26,q,1,3,1);sofa(e,5,28,31,'n','azul',3);sofa(e,5,30,23,'o','azul',3)});
- etapa('Telhado do mirante',[27,5,24],()=>{telhado(L,'telha',ox+18,oz+17,16,18,29);for(let h=0;h<5;h++)liso('metal',25.9,35+h,25.9,.25,1,.25);liso('bandeira',26.15,38.4,25.95,3,1.6,.12)});
- etapa('Bancos e vasos do terraço',T(3),e=>{for(const b of[13,27]){sofa(e,4,3,b,'o','madeira',3);sofa(e,4,49,b,'l','madeira',3)}for(const a of[11,41])for(const b of[3,41])planta(4,a,b)});
- etapa('Jardim suspenso',T(4),()=>{for(const a of[10,38])for(const b of[12,28]){C('pedra',a,20,b,4,.6,3);for(let k=0;k<4;k++)liso('folhas',a+.3+k*.9,20.6,b+.6+(k%2),.8,.8,.8);liso('rosa',a+1.8,21.4,b+1.4,.4,.4,.4)}});
- etapa('Estandartes e tochas das muralhas',[30,0,48],()=>{for(const i of[4,14,39.2,44.2]){liso('bandeira',i,13,44,1.6,5,.12);liso('amarela',i+.5,15,44.13,.6,.9,.05)}for(const i of[2,11,19,32,40,49]){liso('metal',i,7.4,44,.14,.5,.14);liso('luz',i-.05,7.9,43.98,.24,.3,.24)}});
- etapa('Jardim da entrada e chafariz',[20,0,48],()=>{for(const a of[2,40]){for(let k=0;k<3;k++){C('pedra',a,0,46+k*4,10,.5,2.2);for(let n=0;n<7;n++)liso(['folhas','rosa','folhas','amarela'][n%4],a+.4+n*1.35,.5,46.4+k*4,.9,.7+(n%2)*.3,1.3)}}B(L,'pedra',ox+35,0,oz+50,4,.7,4);liso('mar',35.4,.7,50.4,3.2,.05,3.2);C('branca',36.6,.7,51.6,.8,1.8,.8);liso('mar',36.2,2.5,51.2,1.6,.25,1.6);for(const a of[18,32])for(const b of[47,53]){C('metal',a,0,b,.25,3.4,.25);C('luz',a-.2,3.4,b-.2,.65,.55,.65)}});
+ /* ===== 2. o jardim com lago, estábulo e oficinas ===== */
+ const lago=(i,j)=>((i+.5-32)/9)**2+((j+.5-42)/6)**2<=1;
+ etapa('Lago do jardim',S6,()=>{for(let i=22;i<42;i++)for(let j=35;j<49;j++){if(!lago(i,j)||(i>=30&&i<34&&(j<38||j>=46)))continue;
+    if(i>=30&&i<34){liso('mar',i,.08,j,1,.3,1);continue}
+    if(!lago(i-1,j)||!lago(i+1,j)||!lago(i,j-1)||!lago(i,j+1))C('pedra',i,0,j,1,.9,1);else liso('mar',i,.08,j,1,.3,1)}});
+ etapa('Ponte sobre o lago',S6,()=>{for(const[b,d,h]of[[35,1,.45],[36,12,.9],[48,1,.45]])for(let k=0;k<d;k++)C('madeira',30.5,h-.2,b+k,3,.2,1);for(let k=36;k<48;k++)for(const a of[30.3,33.5]){C('madeira',a,.9,k,.2,.9,.2);liso('madeira',a,1.7,k,.2,.12,1)}});
+ etapa('Cisnes no lago',S6,()=>{G('cisne',26,.2,40,1.15);G('cisne_asas',27.6,.2,43,1.3);G('cisne',37,.2,44.5,1.1);G('cisne_asas',38,.2,40,1.25);G('cisne',35.6,.2,38.6,.9);
+   for(const[a,b]of[[25,43],[28,38],[36,41],[39,43.5],[27,45.5]]){liso('folhas',a,.4,b,.9,.04,.9);liso('rosa',a+.35,.44,b+.35,.22,.2,.22)}});
+ etapa('Canteiros de flores',S2,()=>{for(const[a,b]of[[17,37],[17,45],[44,37],[44,45]]){C('pedra',a,0,b,3,.4,3);for(let k=0;k<9;k++)liso(['rosa','amarela','branca','bandeira','folhas'][(k+a)%5],a+.3+(k%3)*.9,.4,b+.3+(k/3|0)*.9,.6,.45,.6)}});
+ etapa('Roseiras',S3,()=>{for(const[a,b]of[[21,35],[21,49],[43,35],[43,49],[16,42],[48,37]])G('roseira',a,0,b,1.5)});
+ etapa('Ciprestes',S4,()=>{for(const[a,b]of[[9.5,31],[9.5,50],[54.5,31],[15,30.5],[49,30.5],[23,51.5],[41,51.5]])G('cipreste',a,0,b,4.6)});
+ etapa('Horta do castelo',S2,()=>{for(let b=12;b<19;b+=1.6){F('ocre',9,0,b,4,.15,.9,false);for(let a=9.2;a<12.6;a+=.9)liso(['folhas','folhas','amarela','bandeira'][Math.round(a+b)%4],a,.15,b+.15,.5,.45,.55)}G('p_cesta',12.6,0,15,1.75)});
+ etapa('Pomar de cajueiros',S3,()=>{for(const[a,b]of[[52,13],[52,19],[47.5,31]]){C('tronco',a-.25,0,b-.25,.5,1.8,.5);liso('folhas',a-1.2,1.8,b-1.2,2.4,1,2.4);liso('folhas',a-.7,2.8,b-.7,1.4,.7,1.4);for(const[p,q]of[[-1.25,0],[.9,.5],[0,1.2],[.3,-1.25]])liso('amarela',a+p,1.9,b+q,.3,.35,.3)}});
+ etapa('Chafariz do jardim',S5,()=>{for(const[a,b,w,d]of[[17,40,4,.5],[17,43.5,4,.5],[17,40.5,.5,3],[20.5,40.5,.5,3]])C('pedra',a,0,b,w,.55,d);liso('mar',17.5,.1,40.5,3,.3,3);G('chafariz',19,.1,42,3.2)});
+ etapa('Leões de pedra',S1,()=>{for(const a of[28.5,35.5]){G('leao',a,0,50.5,2.2);G('leao',a,0,30.5,2.2)}});
+ etapa('Poço dos desejos',S3,()=>{for(const[a,b,w,d]of[[44,40.5,3,.6],[44,42.9,3,.6],[44,41.1,.6,1.8],[46.4,41.1,.6,1.8]])C('tijolo',a,0,b,w,1,d);liso('mar',44.6,.5,41.1,1.8,.1,1.8);for(const a of[44,46.7])C('madeira',a,1,41.8,.3,1.8,.3);aguas(43.6,47.4,40.6,43.4,2.8,'telha')});
+ etapa('Bancos e lampiões',S4,()=>{banco(0,21,38,'l');banco(0,42.4,38,'o');banco(0,21,44,'l');banco(0,42.4,44,'o');for(const[a,b]of[[29,33],[35,33],[29,52],[35,52],[13,48],[50,48]]){C('metal',a-.1,0,b-.1,.2,2.8,.2);liso('luz',a-.25,2.8,b-.25,.5,.45,.5)}});
+ etapa('Estábulo',S2,()=>{for(let b=32;b<=46;b+=3.5){C('madeira',8,0,b,3,1.1,.25);C('madeira',13.3,0,b,.3,2.8,.3)}F('telha',8,2.8,31.6,6,.3,15.4)});
+ etapa('Cavalos e feno',S2,()=>{for(const b of[33.8,37.3,40.8,44.3])G('cavalo',10.2,0,b,2.1);for(const b of[33,40])C('amarela',8.2,0,b,1,.7,1.2);barril(0,13,47.5)});
+ etapa('Oficina do ferreiro',S3,()=>{for(const[a,b]of[[50,32],[55.6,32],[50,40],[55.6,40]])C('madeira',a,0,b,.3,2.8,.3);F('telha',49.6,2.8,31.6,6.7,.3,9);C('tijolo',53.5,0,32.4,2,1.2,1.4);liso('luz',53.8,1.2,32.7,1.3,.3,.8);C('metal',52,0,36,.9,.8,.5);G('caldeirao',51,0,33.5,1.4);G('armas',55,0,37,2);G('mestre',52.5,0,38,1.75)});
+ etapa('Pátio de treino e canhão',S5,()=>{for(const b of[43,46,49]){C('madeira',54.6,0,b,.25,1.6,.25);liso('branca',54.3,1.1,b-.4,.15,1.1,1.1);liso('bandeira',54.2,1.45,b-.05,.12,.4,.4)}C('madeira',50,0,44,2.2,.5,1);C('asfalto',49.6,.5,44.2,2.8,.6,.6);for(const b of[43.6,45.1])C('madeira',50.3,0,b,.9,.9,.3);G('guarda',52,0,47,1.85);G('armas',49.5,0,49,1.8)});
+ etapa('Carruagem real',S1,()=>{G('carruagem',24,0,50,2.8);G('motorista',21.5,0,50.5,1.75)});
+
+ /* ===== 3. o palácio: salão do trono (dois andares de altura) ===== */
+ etapa('Piso de mármore do salão',S6,()=>{for(let a=24;a<40;a+=2)for(let b=8;b<28;b+=2)C('marmore',a,0,b,2,.1,2,false);F('calcada',28,0,29,8,.11,2,false)});
+ const janelas=(i,y)=>(y===2||y===3||y===7||y===8)&&i%4<2;
+ etapa('Fachada do palácio com o portal',S6,()=>{parede('x',28,23,41,0,10,'muralha',[[29,35,0,4],[25,27,1,4],[37,39,1,4],[25,27,6,9],[31,33,6,9],[37,39,6,9]]);
+  for(const a of[28,35])F('pedra',a,0,29,1,4.4,1);F('pedra',28,4.4,29,8,.6,1);aguas(28,36,28.4,30,5,'ardosia');PT(30.5,28.5,3,4,0);PT(33.5,28.5,3,4,Math.PI)});
+ etapa('Paredes do salão',H2,()=>{parede('x',7,23,41,0,10,'muralha');
+  parede('z',23,7,28,0,10,'muralha',[[11,14,0,4],[25,28,0,4],[11,14,5,8]]);
+  parede('z',40,7,28,0,10,'muralha',[[10,13,0,4],[25,28,0,4],[10,13,5,8],[16,19,5,8]])});
+ etapa('Colunas do salão',H1,()=>{for(const a of[28.3,35.7])for(const b of[15,21])coluna(a,b,10)});
+ etapa('Os dois tronos',H1,()=>{F('pedra',28,0,8,8,.4,4.5);F('marmore',29,.4,8,6,.3,3.2);for(const a of[30.6,33.4]){G('trono',a,.7,9.4,2.3);sent(a,.7,9.9,Math.PI)}});
+ etapa('O rei e a rainha',H1,()=>{G('rei',29.6,.7,10.6,1.85);G('rainha',34.4,.7,10.6,1.8)});
+ etapa('Tapete vermelho e a guarda de honra',H1,()=>{tapete(0,30.5,12.6,3,15.2);for(const b of[14,18,22,26]){G('guarda',29.4,0,b,1.85);G('guarda',34.6,0,b,1.85)}});
+ etapa('Tapeçarias',H2,()=>{T('tap_leao',24.04,7,16,3,3.6,'l');T('tap_falesia',39.96,7,14.5,2.6,3,'o');T('tap_falesia',24.04,2.4,16.5,3,3,'l');T('tap_leao',39.96,2.4,17,3,3,'o');T('tap_leao',32,4.7,8.04,2.4,3,'s')});
+ etapa('Retratos do rei e da rainha',H1,()=>{T('retrato_rei',28.6,4.6,8.05,2.4,2.8,'s');T('retrato_rainha',35.4,4.6,8.05,2.4,2.8,'s')});
+ etapa('Lustres do salão',H2,()=>{for(const b of[13,19,25])lustre(32,7.6,b,1.4)});
+ etapa('Armaduras e leões do salão',H2,()=>{for(const a of[27.4,36.6]){G('armadura',a,0,12.5,2.4);G('armadura',a,0,26.8,2.4)}G('leao',29,.4,12,1.6);G('leao',35,.4,12,1.6)});
+
+ /* ===== ala esquerda: banquete e cozinha ===== */
+ etapa('Ala esquerda: paredes',H2,()=>{parede('z',14,7,29,0,5,'muralha',[[10,12,1,4],[14,16,1,4],[20,22,1,4],[24,26,1,4]]);parede('x',28,15,23,0,5,'muralha',[[16,18,1,4],[20,22,1,4]]);parede('x',7,15,23,0,5);parede('x',17,15,23,0,5,'muralha',[[18,21,0,4]]);F('marmore',15,0,8,8,.1,9,false);F('madeira',15,0,18,8,.1,10,false)});
+ const BQ=[21.5,0,26.5],CZ=[21.5,0,12.5];
+ etapa('Salão de banquetes: a grande mesa',BQ,()=>{mesa(0,17,19.5,2.4,6.5);banco(0,16,19.8,'l',8);banco(0,20,19.8,'o',8)});
+ etapa('Banquete servido',BQ,()=>{for(let b=20;b<25.6;b+=1.1){liso('branca',17.3,.95,b,.6,.05,.6);liso('branca',18.6,.95,b,.6,.05,.6);liso(['ocre','rosa','amarela','grama','bandeira'][Math.round(b)%5],18,.95,b+.2,.4,.3,.4)}for(const b of[20.6,23,25]){liso('metal',18.2,.95,b,.12,.6,.12);liso('luz',18.14,1.55,b-.06,.24,.3,.24)}G('p_garcom',21.8,0,21,1.8);G('p_cliente',15.8,0,27,1.75);lustre(19,3,23,1);T('tap_falesia',15.04,2.6,18.2,1.8,2.2,'l');T('tap_leao',15.04,2.6,23,1.8,2.2,'l')});
+ etapa('Lareira e adega do banquete',BQ,()=>{C('tijolo',15,0,26.8,.8,2.4,1.2);C('tijolo',18,0,26.8,.8,2.4,1.2);C('pedra',14.9,2.4,26.6,4,.4,1.4);liso('asfalto',15.8,0,27.6,2.2,1.6,.2);liso('luz',16.3,.2,27.4,1.2,.6,.3);for(const a of[15.6,16.8])barril(0,a,18.6);G('p_balao',22,0,19,1.6)});
+ etapa('Cozinha real: fogão e caldeirão',CZ,()=>{C('tijolo',15,0,8,3.4,1.2,1.4);liso('luz',15.6,.4,9.4,1.6,.5,.08);F('tijolo',15.6,1.2,8,1.6,3.6,.9);G('caldeirao',19.6,0,9.2,1.5);for(let k=0;k<7;k++){liso('metal',20.4+k*.34,2.7,8,.06,.3,.1);liso(k%2?'metal':'ocre',20.3+k*.34,2.2,8,.28,.5,.12)}G('cozinheira',17.4,0,10.6,1.75)});
+ etapa('Cozinha real: barris e mantimentos',CZ,()=>{for(const[a,b]of[[15.6,15.4],[15.6,14.2],[16.8,15.4]])barril(0,a,b);mesa(0,16.5,11.6,3,1.6);for(let k=0;k<5;k++)liso(['ocre','amarela','bandeira','folhas','rosa'][k],16.7+k*.55,.95,12,.4,.35,.4);estante(0,19,16.3,3.6,'x');G('padeiro',21.6,0,15,1.75)});
+
+ /* ===== ala direita: capela e tesouro ===== */
+ etapa('Ala direita: paredes da capela e do tesouro',H2,()=>{parede('z',49,7,29,0,5,'muralha',[[18,20,1,4],[25,27,1,4],[10,12,1,4]]);parede('x',28,41,49,0,5,'muralha',[[42,44,1,4],[46,48,1,4]]);parede('x',7,41,49,0,5);parede('x',15,41,49,0,5);F('marmore',41,0,8,8,.1,7,false);F('calcada',41,0,16,8,.1,12,false)});
+ const CP=[42,0,26.5],TS=[42,0,11.5];
+ etapa('Capela: altar e vitral',CP,()=>{C('pedra',47,0,19,1.4,1.1,3);liso('branca',46.9,1.1,18.9,1.6,.08,3.2);for(const b of[19.3,21.4]){liso('metal',47.6,1.18,b,.12,.7,.12);liso('luz',47.54,1.88,b-.06,.24,.3,.24)}T('vitral_pomba',48.96,3,23,3,3.4,'o');tapete(0,42,22.6,5,2.2)});
+ etapa('Capela: bancos e o padre',CP,()=>{for(const a of[42.2,43.8,45.4]){banco(0,a,16.8,'l',6)}G('p_padre',46,0,21,1.8);G('p_sentada',42.5,0,18.5,1.4);lustre(45,3,22,1);T('tap_leao',48.96,2.6,15.95+1.6,1.6,2.2,'o');T('tap_leao',43,2.6,27.96,2,2.4,'n')});
+ etapa('Sala do tesouro',TS,()=>{G('bau',43.5,0,9.2,1.3);G('bau',46.5,0,9.2,1.3);G('bau',47.6,0,13.6,1.1);for(const[a,b]of[[45,8.4],[42.4,8.4],[48.2,11.5]]){C('madeira',a-.4,0,b-.3,.9,.6,.7);liso('amarela',a-.3,.6,b-.2,.7,.25,.5)}});
+ etapa('Guarda do tesouro e joias',TS,()=>{G('guarda',43,0,13.4,1.85);for(const a of[43,45.6]){C('branca',a,0,13.6,.9,1,.9);liso('vidro',a+.1,1,13.7,.7,.6,.7);liso(a<44?'azul':'bandeira',a+.3,1.1,13.9,.3,.3,.3)}tocha(45,2,8.15)});
+
+ /* ===== escadas, mezaninos e o andar de cima ===== */
+ const corrimao=(a,b0,b1)=>{for(let b=b0;b<b1;b+=1){C('madeira',a,5,b,.2,1,.2);liso('madeira',a,5.9,b,.2,.12,1)}};
+ etapa('Escada da galeria (esquerda)',H2,()=>escada(24,24,0,2.4));
+ etapa('Galeria da esquerda',[25.2,0,24.8],()=>{laje(5,'madeira',24,27,8,19);corrimao(26.8,8,19)});
+ etapa('Escada da galeria (direita)',H2,()=>escada(37.6,24,0,2.4));
+ etapa('Galeria da direita',[38.8,0,24.8],()=>{laje(5,'madeira',37,40,8,19);corrimao(37,8,19);for(const a of[24.1,39.7])for(const b of[9.5,17.5])tocha(a+.1,6.4,b)});
+ etapa('Ala esquerda: piso de cima',ME,()=>laje(5,'madeira',15,23,8,28));
+ etapa('Ala esquerda: paredes de cima',ME,()=>{parede('z',14,7,29,5,10,'muralha',[[10,12,6,9],[14,16,6,9],[20,22,6,9],[24,26,6,9]]);parede('x',28,15,23,5,10,'muralha',[[16,18,6,9],[20,22,6,9]]);parede('x',7,15,23,5,10);parede('x',17,15,23,5,10,'muralha',[[17,21,5,8.5]])});
+ const BI=[21.5,5,12.5],MU=[19,5,19.5];
+ etapa('Biblioteca: estantes',BI,()=>{estante(5,15,8,7.5,'x');estante(5,15,9,6,'z');estante(5,21.2,16.4,1.7,'x')});
+ etapa('Biblioteca: globo e mesa do sábio',BI,()=>{mesa(5,17,11,2.4,3);G('globo',20.6,5,9.8,1.7);G('sabio',16.2,5,12.4,1.75);banco(5,19.8,11.2,'o',3);liso('branca',17.6,5.95,11.8,.8,.08,.6);liso('luz',18.4,5.95,13,.2,.4,.2)});
+ etapa('Sala de música: o piano',MU,()=>{tapete(5,15.4,20,7,6,'azul');G('piano',17.2,5,23,2);G('p_prof',19.4,5,23.4,1.7);lustre(19,8,22,1)});
+ etapa('Sala de música: harpa e plateia',MU,()=>{G('harpa',16,5,26.6,2.3);G('p_sentada',17.8,5,26.6,1.45);banco(5,20.6,20,'o',4);G('p_cliente',21,5,25.8,1.72)});
+ etapa('Ala direita: piso de cima',MD,()=>laje(5,'madeira',41,49,16,28));
+ etapa('Ala direita: paredes de cima',MD,()=>{parede('z',49,7,29,5,10,'muralha',[[10,12,6,9],[18,20,6,9],[25,27,6,9]]);parede('x',28,41,49,5,10,'muralha',[[42,44,6,9],[46,48,6,9]]);parede('x',22,41,49,5,10,'muralha',[[43,46,5,8.5]])});
+ const AR=[42.5,5,17.5],QT=[44.5,5,24];
+ etapa('Sala de armas',AR,()=>{G('armas',45,5,16.8,2.3);G('armas',47.4,5,16.8,2.3);G('armas',48,5,20.5,2.1);tapete(5,42,18,5,3);T('tap_leao',47.5,7.6,21.96,2,2.4,'n');T('tap_falesia',41.5,7.6,21.96,1.6,2,'n')});
+ etapa('Armaduras dos cavaleiros',AR,()=>{for(const a of[42.6,44.4,46.2])G('armadura',a,5,21.2,2.3);G('guarda',48,5,18.4,1.85)});
+ etapa('Aposento real',QT,()=>{C('madeira',45.4,5,24.6,3.4,.5,2.6);C('branca',45.6,5.5,24.8,3,.3,2.2);liso('bandeira',45.5,5.8,24.8,2,.08,2.2);C('madeira',48.6,5.5,24.6,.3,1.6,2.6);for(const b of[25,26.2])liso('branca',47.8,5.8,b,.7,.2,.8);for(const b of[24.6,27]){liso('metal',45.4,5.5,b,.18,2.4,.18);liso('metal',48.6,5.5,b,.18,2.4,.18)}liso('bandeira',45.4,7.9,24.6,3.4,.14,2.6)});
+ etapa('Penteadeira e baú da rainha',QT,()=>{G('bau',42,5,27,1);mesa(5,41.6,23.4,2,.9);liso('vidro',42,5.95,23.5,1.2,1.2,.1);tapete(5,42.4,24.6,2.8,2.6,'azul');T('retrato_rei',43,7.4,27.96,1.8,2.1,'n')});
+ etapa('Teto do salão',ME,()=>{for(let a=24;a<40;a+=2)for(let b=8;b<28;b+=2)C('madeira',a,9.6,b,2,.4,2)});
+ etapa('Grande telhado do salão',MD,()=>{aguas(23,41,7,29,10);for(const b of[7,28.6]){liso('metal',31.9,17.4,b,.2,2,.2);liso('bandeira',32.1,18.4,b,1.6,.9,.1)}});
+ etapa('Telhado da ala esquerda',ME,()=>aguas(13.6,22.9,6.6,29.4,10));
+ etapa('Telhado da ala direita',MD,()=>aguas(41.1,50.4,16,29.4,10));
+
+ /* ===== a torre de menagem ===== */
+ const DJ=[42.5,5,11.5],DJ2=[42.5,10,11.5],DJ3=[42.5,15,11.5];
+ const lances=(n)=>[[47,49,9,14.4],[44.5,46.5,9,14.4],[47,49,9,14.4]][n];
+ const torreao=(y0,y1,vaos={})=>{parede('z',40,7,16,y0,y1,'muralha',vaos.o||[]);parede('z',49,7,16,y0,y1,'muralha',vaos.l||[]);parede('x',7,41,49,y0,y1,'muralha',vaos.n||[]);parede('x',15,41,49,y0,y1,'muralha',vaos.s||[])};
+ etapa('Torre de menagem: primeiro andar',MD,()=>{laje(5,'madeira',41,49,8,15,[lances(0)]);parede('z',49,7,16,5,10,'muralha',[[10,13,6,9]]);parede('x',7,41,49,5,10,'muralha',[[44,46,6,9]]);parede('x',15,41,49,5,10)});
+ etapa('Escada de dentro da torre',TS,()=>escada(47,14,0,2));
+ etapa('Sala dos mapas',DJ,()=>{mesa(5,42,8.4,2.2,1.8);liso('mar',42.2,5.96,8.5,1.8,.03,1.5);liso('areia',42.4,5.99,8.8,.6,.03,.9);liso('grama',43.2,5.99,8.6,.6,.03,.7);G('globo',41.8,5,14,1.6);T('cidade0',43,7.6,8.04,3,1.8,'s');G('p_recep',43.6,5,12,1.75)});
+ etapa('Escada para o observatório',DJ,()=>escada(44.5,14,5,2));
+ etapa('Torre: piso e paredes do segundo andar',DJ,()=>{laje(10,'madeira',41,49,8,15,[lances(1)]);parede('z',40,7,16,10,15,'muralha',[[10,12,11,14]]);parede('z',49,7,16,10,15,'muralha',[[10,13,11,14]]);parede('x',7,41,49,10,15,'muralha',[[43,46,11,14]]);parede('x',15,41,49,10,15,'muralha',[[43,46,11,14]])});
+ etapa('Observatório: a grande luneta',DJ2,()=>{G('luneta',42.2,10,8.8,2.2);G('sabio',43.6,10,9,1.75)});
+ etapa('Observatório: globo e mapa do céu',DJ2,()=>{G('globo',42,10,13.8,1.6);mesa(10,41.2,13.6,1.6,1);liso('cabos',41.4,10.95,13.7,1.2,.03,.8);liso('luz',41.8,11,13.9,.15,.04,.15);T('tap_falesia',41.05,12.4,13.4,1.8,2,'l')});
+ etapa('Escada para o mirante',DJ2,()=>escada(47,14,10,2));
+ etapa('Piso do mirante',DJ2,()=>laje(15,'marmore',41,49,8,15,[lances(2)]));
+ etapa('Guarda-corpo e colunas do mirante',DJ3,()=>{torreao(15,16);for(const a of[40,44.5,49])for(const b of[7,15]){C('branca',a,16,b,1,3,1)}for(const a of[40,49])C('branca',a,16,11,1,3,1);G('p_balao',42.6,15,9,1.6)});
+ etapa('Telhado da torre de menagem',DJ3,()=>{F('madeira',40,19,7,10,.4,9);cone(45,11.5,6.2,19.4)});
+
+ /* ===== enfeites finais e as salas das torres redondas ===== */
+ etapa('Estandartes do palácio',S6,()=>{for(const a of[24.5,27.5,36.5,39.5])bandeira(a,4.6,29.02,4.2);for(const a of[18.5,45.5])bandeira(a,5.4,29.02,4)});
+ etapa('Tochas e vasos do pátio',S1,()=>{for(const a of[27,37])tocha(a,1.4,29.2);for(const a of[14.5,21,43,49.5])muda(a,29.6);for(const b of[34,44])for(const a of[8.2,55.8])tocha(a,3,b)});
+ etapa('Trepadeiras floridas nas muralhas',S4,()=>{for(const b of[13,23,33,43])for(let k=0;k<9;k++){liso(k%4===3?'rosa':'folhas',7.96,.3+k*.55,b+(k%3)*.45,.1,.6,.7);liso(k%4===1?'rosa':'folhas',55.94,.3+k*.55,b+(k%3)*.45,.1,.6,.7)}for(const a of[14,19,44,49])for(let k=0;k<8;k++)liso(k%3===2?'bandeira':'folhas',a+(k%3)*.45,.3+k*.6,52.92,.7,.65,.1)});
+ etapa('Bandeiras no alto das muralhas',S5,()=>{for(const[a,b]of[[6.3,20],[6.3,40],[57.7,20],[57.7,40],[18,54.7],[46,54.7],[20,5.3],[44,5.3]]){liso('metal',a-.08,7,b,.16,3,.16);liso('bandeira',a+.08,8.9,b+.02,1.5,.9,.1)}});
+ etapa('Sala da guarda (torre da frente)',[9,0,52],()=>{mesa(0,6,54,1.6,1.2);banco(0,5.2,54,'l',1);G('guarda',5.6,0,55.6,1.8);G('armas',7.6,0,56.2,2)});
+ etapa('Adega (torre da frente)',[55,0,52],()=>{for(const[a,b]of[[57,55.6],[58.3,55],[58.6,53.6],[55.8,56]])barril(0,a,b);estante(0,58.6,51.6,1.6,'z')});
+ etapa('Oficina da costureira (torre do fundo)',[9,0,8],()=>{for(let k=0;k<5;k++){liso(['bandeira','azul','amarela','rosa','folhas'][k],5+k*.45,0,4.2,.35,1.5,.35)}mesa(0,6.4,3.6,1.6,1);G('p_atend',5,0,7.4,1.72)});
+ etapa('Forno de pão (torre do fundo)',[55,0,8],()=>{C('tijolo',57.6,0,3.6,1.8,1.4,1.6);liso('luz',58,.4,5.2,1,.5,.1);mesa(0,56,4,1,1.4);G('padeiro',57,0,7,1.75)});
+ etapa('O povo visita o castelo',S4,()=>{for(const[img,a,b]of[['p_cliente',24,34],['p_balao',40,34],['p_cesta',27,51],['p_recep',37,50.5],['p_enf',38.2,50.8],['catador',47,47],['carteira',17,48],['professora',16,35],['medica',47,33.5]])G(img,a,0,b,1.72)});
+ INT.q=null;
 }
 CATALOGO.push(['palacio','Grande Castelo',3,3,palacio]);

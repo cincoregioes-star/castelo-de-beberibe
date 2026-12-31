@@ -2,7 +2,7 @@
 let INT=novoInt();
 function novoInt(){return{gente:[],portas:[],telas:[],roda:null,q:null}}
 /* largura de cada figura para 600 de altura */
-const LARG={p_aluno:356,p_aluna:335,p_prof:244,p_gesso:302,p_maca:741,p_enf:198,p_recep:171,p_atend:165,p_cliente:290,p_cesta:240,p_sentada:295,p_garcom:240,p_juiz:224,p_padre:200,p_jogador:444,p_balao:259,rei:0,rainha:0};
+const LARG={p_aluno:356,p_aluna:335,p_prof:244,p_gesso:302,p_maca:741,p_enf:198,p_recep:171,p_atend:165,p_cliente:290,p_cesta:240,p_sentada:295,p_garcom:240,p_juiz:224,p_padre:200,p_jogador:444,p_balao:259,rei:0,rainha:0,cisne:851,cisne_asas:606,cavalo:426,armadura:239,trono:369,piano:493,harpa:239,bau:546,globo:330,luneta:384,chafariz:432,roseira:552,cipreste:160,leao:318,caldeirao:606,armas:499};
 const ALTP={p_aluno:1.35,p_aluna:1.45,p_prof:1.75,p_gesso:1.45,p_maca:1.45,p_enf:1.72,p_recep:1.8,p_atend:1.72,p_cliente:1.75,p_cesta:1.78,p_sentada:1.45,p_garcom:1.78,p_juiz:1.78,p_padre:1.78,p_jogador:1.75,p_balao:1.55};
 function gente(img,x,z,y=0,h){INT.gente.push({img,x,y,z,h:h||ALTP[img]||1.75,q:INT.q})}
 function porta(x,z,w=2,h=2.6,ry=0,y=0){INT.portas.push({x,y,z,w,h,ry,q:INT.q})}

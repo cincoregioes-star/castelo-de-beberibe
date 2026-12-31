@@ -251,7 +251,7 @@ function fogos(){const x=(Math.random()-.5)*50,y=30+Math.random()*16,z=-92+(Math
 /* ===================== MUNDO ===================== */
 let R,cena,cam,ativo=false,mundo=null;
 const TEX={},MAT={};
-const NOMES="areia lama asfalto calcada ciclovia branca amarela tijolo telha porta janela pedra ocre velha folhas questao cano esgoto drenagem cabos mar tronco solar azul rosa bandeira vidro grama falesia madeira metal luz".split(' ');
+const NOMES="areia lama asfalto calcada ciclovia branca amarela tijolo telha porta janela pedra ocre velha folhas questao cano esgoto drenagem cabos mar tronco solar azul rosa bandeira vidro grama falesia madeira metal luz muralha ardosia marmore".split(' ');
 function carregar(n){const t=new THREE.TextureLoader().load(URLI(n+'.jpg'));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 function iniciar3D(){
  R=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));
@@ -790,14 +790,14 @@ function quadro(ms){requestAnimationFrame(quadro);const t=ms/1000,dt=Math.min(.0
  /* sem bloco ? por perto do que fazer, a seta continua servindo de bússola */
  let rumo=null;if(!perto&&!(livreOn()&&!completa())){rumo=rumoLivre();perto={position:rumo,userData:{}};md=Math.hypot(rumo.x-J.x,rumo.z-J.z)}
  $('guia').style.display=perto&&!orbita&&!BOLEIA?'':'none';
- if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=rumo?(md<4?rumo.perto:`${rumo.nome} a ${Math.round(md)} m`):md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=rumo?rumo.sub:perto.userData.obra?.pal&&Math.abs(perto.userData.y-1.2-J.y)>3.5?(perto.userData.y-1.2>J.y?'Suba: ':'Desça: ')+ANDARES[perto.userData.obra.pal.andar[perto.userData.obra.o.n]]:perto.userData.obra&&!perto.userData.obra.o.n?'Descubra o que vai ser':'Vai construir: '+(perto.userData.obra?item(perto.userData.obra.o.t)[1]:FASES[S.f].pecas[perto.userData.i%5]);if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent=obra;$('dist').appendChild(sm)}}}
+ if(perto){const ang=Math.atan2(-(perto.position.x-J.x),-(perto.position.z-J.z))-J.yaw;$('seta').style.transform=`rotate(${-ang}rad)`;{const txt=rumo?(md<4?rumo.perto:`${rumo.nome} a ${Math.round(md)} m`):md<9?(VOO?'Pouse aqui':'Clique no bloco ?'):`Bloco ? a ${Math.round(md)} m`,obra=rumo?rumo.sub:perto.userData.obra?.pal&&Math.abs(perto.userData.y-1.2-J.y)>3.5?(perto.userData.y-1.2>J.y?'Suba as escadas':'Desça as escadas'):perto.userData.obra&&!perto.userData.obra.o.n?'Descubra o que vai ser':'Vai construir: '+(perto.userData.obra?item(perto.userData.obra.o.t)[1]:FASES[S.f].pecas[perto.userData.i%5]);if($('dist').dataset.t!==txt+obra){$('dist').dataset.t=txt+obra;$('dist').textContent=txt;const sm=document.createElement('small');sm.textContent=obra;$('dist').appendChild(sm)}}}
  R.render(cena,cam)}
 S=ler();botaoContinuar();
 revelar(document.querySelector('#t0 h1'));
 </script>
 <script src="perguntas2.js?v=dbf341aa"></script>
 <script src="moradores.js?v=ac249886"></script>
-<script src="interiores.js?v=99f0d982"></script>
+<script src="interiores.js?v=be0d2de8"></script>
 <script src="cidade.js?v=db936bee"></script>
-<script src="livre.js?v=04c794fd"></script>
-<script src="palacio.js?v=905155d3"></script></body></html>
+<script src="livre.js?v=5da631f7"></script>
+<script src="palacio.js?v=3243e8d5"></script></body></html>
