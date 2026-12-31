@@ -184,7 +184,7 @@ document.querySelectorAll('.ano').forEach(b=>b.onclick=()=>{sel.ano=b.dataset.a;
 function marca(c,b){document.querySelectorAll(c).forEach(x=>x.classList.toggle('sel',x===b));$('comecar').disabled=sel.av===null||!sel.ano}
 
 /* ===================== SOM ===================== */
-const SONS="brisa musica final chuva trovao passaros passo pulo clique abrir certo erro invocar transforma pedras encaixe impacto solo feitico brilho surpresa fase vitoria fogos torcida porta_abre porta_fecha".split(' ');
+const SONS="musica1 musica2 final chuva trovao passaros passo pulo clique abrir certo erro invocar transforma pedras encaixe impacto solo feitico brilho surpresa fase vitoria fogos torcida porta_abre porta_fecha".split(' ');
 const Som={ctx:null,buf:{},laco:{},mudo:false,vol:40,
  iniciar(){if(this.ctx){this.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.geral=this.ctx.createGain();this.geral.connect(this.ctx.destination);
   try{this.mudo=localStorage.getItem('castelo_mudo')==='1'}catch(e){}this.aplicar();this.ctx.resume();
@@ -197,7 +197,7 @@ const Som={ctx:null,buf:{},laco:{},mudo:false,vol:40,
  fundo(n,v){const c=this.ctx;if(!c||!this.buf[n])return;let l=this.laco[n];if(!l){if(v<=0)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf[n];s.loop=true;g.gain.value=0;s.connect(g);g.connect(this.geral);s.start();l=this.laco[n]={g,v:-1,s}}
   if(Math.abs(l.v-v)>.01){l.v=v;l.g.gain.setTargetAtTime(v,c.currentTime,n==='passo'?.05:.6)}},
  /* músicas de fundo em sequência: acaba uma, começa a outra, sem parar */
- faixas:['brisa','musica'],fx:0,lm:null,
+ faixas:['musica1','musica2'],fx:0,lm:null,
  lista(v){const c=this.ctx;if(!c)return;const l=this.lm;
   if(!l){const n=this.faixas[this.fx];if(v<=0||!this.buf[n])return;const s=c.createBufferSource(),g=c.createGain(),m=this.lm={g,s,v,n};s.buffer=this.buf[n];g.gain.value=0;g.gain.setTargetAtTime(v,c.currentTime,.6);s.connect(g);g.connect(this.geral);
    s.onended=()=>{if(this.lm!==m)return;this.lm=null;this.fx=(this.fx+1)%this.faixas.length;this.lista(m.v)};s.start();return}
