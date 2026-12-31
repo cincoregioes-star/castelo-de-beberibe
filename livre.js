@@ -68,7 +68,7 @@ const CATALOGO=[
  for(const[a,b,c]of[[2,8,'bandeira'],[11,10,'amarela'],[3,13,'branca']]){B(L,c,x+a,.1,z+b,2,.7,4);caixa(L,'madeira',x+a+.9,.8,z+b+1.8,.2,3,.2);caixa(L,'branca',x+a+1.1,1.4,z+b+1.85,1.4,2.2,.1,{solid:false})}}],
 ['solar','Usina solar',1,1,(L,x,z,W,D)=>{for(let a=1;a<W-3;a+=3.8)for(let b=1.5;b<D-2;b+=3.6){caixa(L,'metal',x+a+1.3,0,z+b+.8,.2,.9,.2);caixa(L,'solar',x+a,.9,z+b,2.8,.12,1.9)}gente('encanadora',x+W-1.4,z+D-1.4)}],
 ['fazenda','Fazenda e horta',1,1,(L,x,z,W,D)=>{loja(L,x+1,z+1,6,5,3,'bandeira','telha','casa');gente('mestre',x+9,z+4);for(let b=8;b<D-1;b+=1.8){B(L,'ocre',x+1,0,z+b,W-2,.15,.9,{solid:false});for(let a=1.3;a<W-1.6;a+=1.3)caixa(L,'folhas',x+a,.15,z+b+.15,.55,.5,.55,{solid:false})}for(const a of[9,13])arvore(L,x+a,z+3,3);gente('p_cesta',x+W-3,z+7)}],
-['diversao','Parque de diversões',2,1,(L,x,z,W,D)=>{const cx=x+10,cy=9,cz=z+D/2;INT.roda={x:cx,y:cy,z:cz,r:7.5,q:INT.q};for(const a of[-5,5])caixa(L,'madeira',cx+a-.4,0,cz-1.8,.8,.5,3.6);
+['diversao','Parque de diversões',2,1,(L,x,z,W,D)=>{const cx=x+10,cy=10.6,cz=z+D/2;INT.roda={x:cx,y:cy,z:cz,r:7.5,q:INT.q};for(const a of[-5,5])caixa(L,'madeira',cx+a-.4,0,cz-1.8,.8,.5,3.6);
  const gx=x+W-11,gz=cz;B(L,'madeira',gx-4,0,gz-4,8,.4,8);caixa(L,'metal',gx-.3,0,gz-.3,.6,4.4,.6);for(let k=0;k<10;k++){const a=k*.628,px=gx+Math.cos(a)*3.2,pz=gz+Math.sin(a)*3.2;caixa(L,'metal',px-.07,.4,pz-.07,.14,3,.14,{solid:false});caixa(L,['branca','ocre','rosa'][k%3],px-.45,1.1,pz-.25,.9,.6,.5,{solid:false})}
  telhado(L,'bandeira',gx-4.2,gz-4.2,8.4,8.4,3.8);barraca(L,x+W/2-1,z+D-3,'amarela');gente('p_atend',x+W/2+.5,z+D-2.4);gente('p_balao',cx+4,cz+4);gente('p_aluno',cx-3,z+D-2,0,1.3);gente('p_cliente',cx+7,cz+3)}],
 ['aeroporto','Aeroporto',2,2,(L,x,z,W,D)=>{B(L,'asfalto',x,.02,z+D-16,W,.07,10,{solid:false},3);for(let a=2;a<W-3;a+=5)caixa(L,'branca',x+a,.1,z+D-11.2,2.5,.02,.4,{solid:false});
@@ -92,15 +92,17 @@ function criar(o,anim){const[id,nome,a,b,faz]=item(o.t);o.a=a;o.b=b;
  B(L,'pedra',x0,-.9,z0,w,.86,d,{solid:false},6);B(L,'grama',x0+4,-.05,z0+4,w-8,.08,d-8,{solid:false},4);
  for(const[px,pz,pw,pd]of[[x0,z0,w,3],[x0,z1-3,w,3],[x0,z0+3,3,d-6],[x1-3,z0+3,3,d-6]])B(L,'asfalto',px,-.04,pz,pw,.08,pd,{solid:false},3);
  for(const[px,pz,pw,pd]of[[x0+3,z0+3,w-6,1],[x0+3,z1-4,w-6,1],[x0+3,z0+4,1,d-8],[x1-4,z0+4,1,d-8]])B(L,'calcada',px,-.03,pz,pw,.09,pd,{solid:false},2.5);
+ marcarRuas(L,o,x0,z0,a,b);
  const nChao=L.length;PAL=null;INT=novoInt();faz(L,x0+4,z0+4,w-8,d-8);const pal=PAL,interior=INT;
  lampada(L,x0+3.5,z0+3.5);lampada(L,x1-3.5,z1-3.5);
+ INT=interior;INT.tipo=null;for(const[bx,bz]of[[x0+w*.3-3,z0+3.1],[x0+w*.86,z1-3.95]]){bancoPraca(L,bx,bz);gente('p_sentada',bx+.9,bz+.5)}
  const pz=z1-3.6;caixa(L,'metal',x0+w/2-2.7,0,pz-.15,.2,2.2,.2);caixa(L,'metal',x0+w/2+2.5,0,pz-.15,.2,2.2,.2);
  VOX.splice(antes);
  /* malhas próprias desta obra */
  if(!GEO1)GEO1=new THREE.BoxGeometry(1,1,1);const cont={};L.forEach(v=>v.i=(cont[v.t]=(cont[v.t]||0)+1)-1);
  const grupo=new THREE.Group(),m={};for(const t in cont){m[t]=new THREE.InstancedMesh(GEO1,MAT[t],cont[t]);m[t].frustumCulled=false;grupo.add(m[t])}
  /* a estrutura sobe de baixo para cima, dividida em partes iguais */
- const NP_=partes(o),corpo=L.slice(nChao).sort((p,q)=>p.y-q.y||p.x-q.x||p.z-q.z);L.forEach((v,k)=>v.parte=0);corpo.forEach((v,k)=>v.parte=pal?v.e||0:1+Math.floor(k*NP_/corpo.length));
+ const NP_=partes(o),corpo=L.slice(nChao,L.length-10).sort((p,q)=>p.y-q.y||p.x-q.x||p.z-q.z);L.forEach((v,k)=>v.parte=0);corpo.forEach((v,k)=>v.parte=pal?v.e||0:1+Math.floor(k*NP_/corpo.length));
  const feitas=o.n===undefined?NP_:o.n;
  const pl=placaObra(nome),pl2=placaObra('Em obra: '+nome,'#ffffff'),pl0=placaObra('Obra surpresa','#ffffff');pl.position.set(x0+w/2,2.7,pz+.1);pl2.position.copy(pl.position);pl0.position.copy(pl.position);grupo.add(pl,pl2,pl0);cena.add(grupo);
  const cubo=new THREE.Mesh(GEO1,MAT.questao),halo=new THREE.Sprite(PONTO);halo.scale.set(2.6,2.6,1);cubo.add(halo);grupo.add(cubo);
@@ -109,10 +111,10 @@ function criar(o,anim){const[id,nome,a,b,faz]=item(o.t);o.a=a;o.b=b;
  if(pal)for(const q of pal.quadros){const tx=new THREE.TextureLoader().load(URLI(q.img));tx.colorSpace=THREE.SRGBColorSpace;const tela=new THREE.Mesh(new THREE.PlaneGeometry(q.w,q.h),new THREE.MeshBasicMaterial({map:tx,transparent:true}));tela.position.set(q.x,q.y,q.z);tela.rotation.y=q.ry;tela.userData.e=q.e;tela.visible=false;grupo.add(tela);obra.telas.push(tela)}
  L.forEach((v,k)=>{v.atraso=anim?Math.random()*.6:0;if(v.parte>feitas)poe(obra,v,0);else{poe(obra,v,anim?0:1);solidar(v)}});
  /* um carro na rua e duas pessoas na calçada */
- const car=new THREE.Group(),peca=(t,x,y,z,w,h,d)=>{const q=new THREE.Mesh(GEO1,MAT[t]);q.position.set(x,y,z);q.scale.set(w,h,d);car.add(q)};
- peca(['bandeira','azul','amarela','branca'][(o.i+o.j)%4],0,.7,0,1.5,.6,2.8);peca('vidro',0,1.25,-.1,1.3,.55,1.4);for(const[p,q]of[[-.75,-.9],[.75,-.9],[-.75,.9],[.75,.9]])peca('asfalto',p,.35,q,.25,.55,.55);grupo.add(car);obra.carro=car;
+ const car=fazerCarro(['bandeira','azul','amarela','branca'][(o.i+o.j)%4]);sinalIniciar();grupo.add(car);obra.carro=car;
  /* duas pessoas paradas na calçada */
- for(let k=0;k<2;k++){const n=MISSOES[(o.i*3+o.j*5+k*4)%MISSOES.length].img,sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texW(n),alphaTest:.45}));sp.center.set(.5,0);sp.scale.set(2*PNPC[n]/600,2,1);sp.position.set(k?x0+3.5:x0+w*.72,0,k?z0+d*.45:z1-3.5);grupo.add(sp);obra.gente.push(sp)}
+ for(let k=0;k<2;k++){const n=proximo('e',EMPE),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texW(n),alphaTest:.45}));sp.center.set(.5,0);sp.scale.set(1.75*LARG[n]/600,1.75,1);sp.position.set(k?x0+3.5:x0+w*.72,0,k?z0+d*.45:z1-3.5);grupo.add(sp);obra.gente.push(sp)}
+ placasObra(grupo,o,x0,z1);focos(grupo,postesDe(o,x0,z0,x1,z1));
  obra.int=montarInt(interior,grupo);OBRAS.push(obra);return obra}
 const Mx=()=>({m:new THREE.Matrix4(),p:new THREE.Vector3(),q:new THREE.Quaternion(),s:new THREE.Vector3()});let MX=null;
 function poe(ob,v,p){if(!MX)MX=Mx();const e=1-Math.pow(1-p,3);MX.p.set(v.x,v.y+(1-e)*9,v.z);MX.q.setFromAxisAngle(UP,(1-e)*3);MX.s.set(v.w*e,v.h*e,v.d*e);MX.m.compose(MX.p,MX.q,MX.s);ob.m[v.t].setMatrixAt(v.i,MX.m);ob.m[v.t].instanceMatrix.needsUpdate=true}
@@ -150,9 +152,8 @@ function livreQuadro(t,dt){
   const acabada=ob.fim&&ok;ob.pl.visible=ok&&ob.fim;ob.pl0.visible=ob.o.n===0;ob.pl2.visible=!ob.pl.visible&&!ob.pl0.visible;ob.cubo.visible=!ok&&ob.fim;
   if(ob.cubo.visible){ob.cubo.rotation.y=t*1.1;ob.cubo.position.y=ob.cubo.userData.y+Math.sin(t*2.4)*.12}
   /* carro dando a volta no quarteirão */
-  const ax=ob.x0+1.5,bx=ob.x1-1.5,az=ob.z0+1.5,bz=ob.z1-1.5,W=bx-ax,D=bz-az,P=2*(W+D);let s=(t*6+ob.o.i*17+ob.o.j*29)%P,x,z,r;
-  if(s<W){x=ax+s;z=az;r=-1.5708}else if(s<W+D){x=bx;z=az+s-W;r=3.1416}else if(s<2*W+D){x=bx-(s-W-D);z=bz;r=1.5708}else{x=ax;z=bz-(s-2*W-D);r=0}
-  ob.carro.position.set(x,0,z);ob.carro.rotation.y=r;ob.carro.visible=acabada;
+  if(acabada&&!$('veu').classList.contains('on'))carroQuadra(ob,dt);else if(ob.s===undefined&&acabada)carroQuadra(ob,0);
+  ob.carro.visible=acabada;
   ob.gente.forEach(g=>g.visible=acabada);animarInt(ob.int,ob.pal?e=>ob.o.n===undefined||e<ob.o.n||(e===ob.o.n&&ob.fim):()=>acabada,dt);if(ob.int.roda){const r=ob.int.roda;r.g.visible=acabada||ob.o.n>=partes(ob.o)-2;if(acabada)girarRoda(r,dt)}}}
 /* quem está a pé não entra no mar */
 function limitar(px,pz){if(!livreOn()){J.x=Math.max(-79,Math.min(81,J.x));J.z=Math.max(-182,Math.min(17,J.z));return}
@@ -213,10 +214,12 @@ function diante(ob){if(ob.pal){const c=ob.cubo.position;Object.assign(J,{x:c.x,z
 
 /* ---------- sentar nos sofás e cadeiras ---------- */
 let SENTADO=null;
-function assentoPerto(){let melhor=null,md=1.9;for(const ob of OBRAS){if(!ob.pal)continue;for(const s of ob.pal.seats){if(ob.o.n!==undefined&&s.e>ob.o.n)continue;if(Math.abs(s.y-J.y)>1.2)continue;const d=Math.hypot(s.x-J.x,s.z-J.z);if(d<md){md=d;melhor=s}}}return melhor}
-function sentar(){const s=assentoPerto();if(!s||VOO||BOLEIA)return;SENTADO={x:J.x,y:J.y,z:J.z};Object.assign(J,{x:s.x,y:s.y,z:s.z,yaw:s.yaw,pit:0,vy:0,chao:true});OLHAR=null;Som.toca('clique',.6);aviso('Arraste para olhar em volta. Ande para levantar.')}
-function levantar(){if(!SENTADO)return;Object.assign(J,SENTADO);SENTADO=null}
-function sentado(){if(VOO||BOLEIA){SENTADO=null;return}if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].some(k=>tecla[k]))levantar()}
-function botaoSentar(){const b=$('sentar'),ver=ativo&&!VOO&&!BOLEIA&&!orbita&&(SENTADO||assentoPerto());b.style.display=ver?'':'none';const txt=SENTADO?'Levantar':'🛋 Sentar';if(b.textContent!==txt)b.textContent=txt}
+function assentoPerto(){for(const ob of OBRAS){const r=ob.int.roda;if(r&&r.g.visible&&J.y<1.6&&Math.abs(J.x-r.g.position.x)<8&&Math.abs(J.z-r.g.position.z)<5)return{roda:r}}let melhor=null,md=1.9;for(const ob of OBRAS){if(!ob.pal)continue;for(const s of ob.pal.seats){if(ob.o.n!==undefined&&s.e>ob.o.n)continue;if(Math.abs(s.y-J.y)>1.2)continue;const d=Math.hypot(s.x-J.x,s.z-J.z);if(d<md){md=d;melhor=s}}}return melhor}
+function sentar(){const s=assentoPerto();if(!s||VOO||BOLEIA)return;SENTADO={x:J.x,y:J.y,z:J.z};
+ if(s.roda){/* entra na cabine que estiver mais perto do chão */const g=s.roda.giro.rotation.z,alt=c=>c.position.x*Math.sin(g)+c.position.y*Math.cos(g);SENTADO.roda=s.roda;SENTADO.cab=[...s.roda.cab].sort((a,b)=>alt(a)-alt(b))[0];Object.assign(J,{yaw:0,pit:-.12});OLHAR=null;naRoda();Som.toca('brilho',.6);aviso('Boa volta! Arraste para olhar a cidade do alto. Toque em “Descer” para sair.');return}Object.assign(J,{x:s.x,y:s.y,z:s.z,yaw:s.yaw,pit:0,vy:0,chao:true});OLHAR=null;Som.toca('clique',.6);aviso('Arraste para olhar em volta. Ande para levantar.')}
+function naRoda(){const{roda:r,cab}=SENTADO,a=r.giro.rotation.z,px=cab.position.x,py=cab.position.y;Object.assign(J,{x:r.g.position.x+px*Math.cos(a)-py*Math.sin(a),y:r.g.position.y+px*Math.sin(a)+py*Math.cos(a)-2.85,z:r.g.position.z,vy:0,chao:false})}
+function levantar(){if(!SENTADO)return;const{x,y,z}=SENTADO;Object.assign(J,{x,y,z,vy:0,pit:.02});SENTADO=null}
+function sentado(){if(VOO||BOLEIA){if(SENTADO.roda)levantar();else SENTADO=null;return}if(SENTADO.roda){naRoda();return}if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].some(k=>tecla[k]))levantar()}
+function botaoSentar(){const b=$('sentar'),ver=ativo&&!VOO&&!BOLEIA&&!orbita&&(SENTADO||assentoPerto());b.style.display=ver?'':'none';const txt=SENTADO?(SENTADO.roda?'⬇ Descer':'Levantar'):assentoPerto()?.roda?'🎡 Andar na roda-gigante':'🛋 Sentar';if(b.textContent!==txt)b.textContent=txt}
 $('sentar').onclick=()=>{SENTADO?levantar():sentar();$('sentar').blur()};
 addEventListener('keydown',e=>{if(e.code==='KeyC'&&ativo&&!$('veu').classList.contains('on'))SENTADO?levantar():sentar()});

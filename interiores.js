@@ -3,8 +3,15 @@ let INT=novoInt();
 function novoInt(){return{gente:[],portas:[],telas:[],roda:null,q:null}}
 /* largura de cada figura para 600 de altura */
 const LARG={p_aluno:356,p_aluna:335,p_prof:244,p_gesso:302,p_maca:741,p_enf:198,p_recep:171,p_atend:165,p_cliente:290,p_cesta:240,p_sentada:295,p_garcom:240,p_juiz:224,p_padre:200,p_jogador:444,p_balao:259,rei:0,rainha:0,cisne:851,cisne_asas:606,cavalo:426,armadura:239,trono:369,piano:493,harpa:239,bau:546,globo:330,luneta:384,chafariz:432,roseira:552,cipreste:160,leao:318,caldeirao:606,armas:499};
-const ALTP={p_aluno:1.35,p_aluna:1.45,p_prof:1.75,p_gesso:1.45,p_maca:1.45,p_enf:1.72,p_recep:1.8,p_atend:1.72,p_cliente:1.75,p_cesta:1.78,p_sentada:1.45,p_garcom:1.78,p_juiz:1.78,p_padre:1.78,p_jogador:1.75,p_balao:1.55};
-function gente(img,x,z,y=0,h){INT.gente.push({img,x,y,z,h:h||ALTP[img]||1.75,q:INT.q})}
+Object.assign(LARG,{n_empresario:210,n_gestante:172,n_ciclista:182,n_feirante:249,n_menino:179,n_ruiva:173,n_skate:235,n_avo:211,f_senhora:207,f_homem:203,f_coral:182,f_coroinha:196,s_jornal:267,s_mae:222,s_celular:290,s_picole:208,s_fiel1:245,s_fiel2:215,s_fiel3:234,s_fiel4:204,n_motorista:217,n_cobradora:195,n_viajante:252,n_mochila:228,n_picole:253,n_gari:265,n_transito:213,n_sanfona:233,n_agricultor:213,n_rendeira:208,n_pescador:212,n_jovem:193});
+/* grupos de pessoas: cada vez que um papel genérico aparece, entra a próxima da fila */
+const EMPE=['p_cliente','n_empresario','n_gestante','n_ciclista','n_feirante','n_avo','n_viajante','n_mochila','n_agricultor','n_rendeira','n_pescador','n_jovem','p_cesta','n_sanfona','n_picole','n_gari','n_transito','n_cobradora'],
+ SENTA=['p_sentada','s_jornal','s_mae','s_celular','s_picole'],CRIANCA=['p_balao','n_menino','n_ruiva','n_skate'],FIEIS=['f_senhora','f_homem','f_coral','f_coroinha'],FIEIS_S=['s_fiel1','s_fiel2','s_fiel3','s_fiel4','s_mae','p_sentada'];
+const GIRA={};
+const proximo=(nome,l)=>l[(GIRA[nome]=((GIRA[nome]??-1)+1))%l.length];
+function variar(img){if(img==='p_cliente'||img==='p_cesta')return proximo('e',EMPE);if(img==='p_sentada'||(img==='p_gesso'&&INT.tipo!=='hospital'))return proximo('s',SENTA);if(img==='p_balao')return proximo('c',CRIANCA);return img}
+const ALTP={n_menino:1.35,n_ruiva:1.3,n_skate:1.6,f_coroinha:1.45,s_jornal:1.4,s_mae:1.4,s_celular:1.4,s_picole:1.2,s_fiel1:1.4,s_fiel2:1.4,s_fiel3:1.4,s_fiel4:1.4,p_aluno:1.35,p_aluna:1.45,p_prof:1.75,p_gesso:1.45,p_maca:1.45,p_enf:1.72,p_recep:1.8,p_atend:1.72,p_cliente:1.75,p_cesta:1.78,p_sentada:1.45,p_garcom:1.78,p_juiz:1.78,p_padre:1.78,p_jogador:1.75,p_balao:1.55};
+function gente(img,x,z,y=0,h){img=variar(img);INT.gente.push({img,x,y,z,h:h||ALTP[img]||1.75,q:INT.q})}
 function porta(x,z,w=2,h=2.6,ry=0,y=0){INT.portas.push({x,y,z,w,h,ry,q:INT.q})}
 function tela(img,x,y,z,w,h,ry=0){INT.telas.push({img,x,y,z,w,h,ry,q:INT.q})}
 
@@ -69,7 +76,7 @@ function vaso(L,x,z){bl(L,'tijolo',x,0,z,.45,.5,.45);bl(L,'folhas',x-.15,.5,z-.1
 
 /* ---------- uma sala por tipo. Área interna x0..x1, z0..z1; a porta fica no meio de z1 (frente). ---------- */
 const PAREDE=.06;
-function sala(tipo,L,x0,z0,x1,z1){const W=x1-x0,D=z1-z0,cx=(x0+x1)/2,meioE=cx-1.3,meioD=cx+1.3,
+function sala(tipo,L,x0,z0,x1,z1){INT.tipo=tipo;const W=x1-x0,D=z1-z0,cx=(x0+x1)/2,meioE=cx-1.3,meioD=cx+1.3,
  quadro=(img,w,h,y=1.9,x=cx)=>tela(img,x,y,z0+PAREDE,Math.min(w,W-.4),h);
  /* posições em fileiras, deixando o corredor da porta livre */
  const fileiras=(dx,dz,ini,fim,fn)=>{let n=0;for(let z=z0+ini;z<=z1-fim+.01;z+=dz){for(let x=meioE-.6;x>=x0+.7;x-=dx)fn(x,z,n++);for(let x=meioD+.6;x<=x1-.7;x+=dx)fn(x,z,n++)}};
@@ -89,16 +96,22 @@ function sala(tipo,L,x0,z0,x1,z1){const W=x1-x0,D=z1-z0,cx=(x0+x1)/2,meioE=cx-1.
  else if(tipo==='prefeitura'){quadro('cidade0',4,2,2.3);atend('p_recep',z0+1.2);for(const x of[x0+1,x1-2.4]){mesaI(L,x,z0+2.8);cadeiraI(L,x+.4,z0+2);bl(L,'solar',x+.4,.92,z0+2.9,.55,.4,.08,false)}
   gente('p_atend',x0+1.6,z0+2.4);gente('p_cesta',cx+1.9,z0+3.6);espera(z1-1.6,4);vaso(L,x0+.3,z0+.4);vaso(L,x1-.8,z0+.4);bl(L,'bandeira',meioE,0,z0+2.2,2.6,.03,D-2.4,false)}
  else if(tipo==='forum'){bl(L,'madeira',cx-2.2,0,z0+.8,4.4,.5,1.6);bl(L,'madeira',cx-1.4,.5,z0+1.5,2.8,.9,.5);gente('p_juiz',cx,z0+1.2,.5);for(const x of[x0+1,x1-2.4]){mesaI(L,x,z0+3.2);gente('p_cesta',x+.7,z0+2.8)}
-  fileiras(1.4,1.6,5,1.2,(x,z,n)=>n%3?gente(n%2?'p_sentada':'p_gesso',x,z):cadeiraI(L,x,z))}
+  fileiras(1.4,1.6,5,1.2,(x,z,n)=>{if(n%3)gente('p_sentada',x,z)})}
  else if(tipo==='correios'){atend('carteira',z0+1);estante(L,x0+.2,z0+.1,2,.45);for(let k=0;k<6;k++)bl(L,k%2?'ocre':'amarela',x1-1.6+(k%2)*.7,(k/2|0)*.6,z0+.4,.65,.55,.65);gente('p_cliente',cx-.2,z0+3.2);gente('p_cesta',cx+2,z0+3.8);espera(z1-1.5,2)}
  else if(tipo==='banco'){for(let k=0,x=x0+.6;x<x1-1.6;x+=2.4,k++){gente(k%2?'p_atend':'p_recep',x+.7,z0+.9);balcao(L,x,z0+1.35,1.6,'metal');bl(L,'vidro',x,1.1,z0+1.5,1.6,.9,.06,false)}
   gente('p_cliente',x0+2,z0+3);gente('p_cesta',cx+1.8,z0+3.2);espera(z1-1.5,4);gente('guarda',cx-2.2,z1-1);vaso(L,x1-.8,z1-.8)}
- else if(tipo==='rodoviaria'){atend('p_atend',z0+1);quadro('cidade0',3,1.5,2.4);fileiras(1.5,1.8,3,1.2,(x,z,n)=>n%2?gente(n%4===1?'p_sentada':'p_gesso',x,z):cadeiraI(L,x,z,'azul'));gente('motorista',cx+2,z0+2);gente('p_cliente',cx-1.6,z0+3.4)}
+ else if(tipo==='rodoviaria'){atend('p_atend',z0+1);quadro('cidade0',3,1.5,2.4);fileiras(1.5,1.8,3.2,1.2,(x,z,n)=>{if(n%4!==2)gente('p_sentada',x,z)});gente('motorista',cx+2,z0+1.9);gente('p_cliente',cx-2,z0+1.9)}
  else if(tipo==='padaria'){estante(L,x0+.2,z0+.1,W*.45,.4,1.8);tela('prateleira',cx+W*.25,1.7,z0+PAREDE,Math.min(4,W*.4),2);gente('padeiro',cx-1,z0+.9);gente('cozinheira',x0+1.2,z0+.9);balcao(L,x0+.4,z0+1.4,Math.max(3,W*.55));for(let k=0;k<6;k++)bl(L,'ocre',x0+.6+k*.45,1.08,z0+1.5,.35,.2,.3,false);
   for(const x of[x1-2.2,x0+.8]){mesaI(L,x,z1-2.2,1.2,.8);gente('p_sentada',x+.6,z1-2.9)}gente('p_cesta',cx+1.6,z0+3)}
- else if(tipo==='igreja'){tela('vitral',cx,3.4,z0+PAREDE,Math.min(3.6,W*.5),2);bl(L,'pedra',cx-2,0,z0+.3,4,.3,2);balcao(L,cx-1,z0+1.4,2,'branca');gente('p_padre',cx,z0+1,.3);for(const x of[cx-1.8,cx+1.6]){bl(L,'metal',x,.3,z0+.6,.15,1.2,.15,false);bl(L,'luz',x-.02,1.5,z0+.58,.2,.3,.2,false)}
-  for(let z=z0+3.6,n=0;z<z1-1.4;z+=1.5,n++)for(const[a,b]of[[x0+.4,meioE],[meioD,x1-.4]]){bl(L,'madeira',a,.35,z,b-a,.12,.45);bl(L,'madeira',a,.47,z+.38,b-a,.55,.08,false);if(n%2===0)gente('p_sentada',a+(n%4?1:(b-a)-1),z-.1,0,1.4)}
-  bl(L,'bandeira',cx-.8,0,z0+2.4,1.6,.03,D-2.6,false)}
+ else if(tipo==='igreja'){tela('vitral',cx,5,z0+PAREDE,4,3.4);for(const z of[z0+4,z0+9,z0+14])if(z<z1-2){tela('vitral_pomba',x0+PAREDE,3.6,z,2.2,2.6,Math.PI/2);tela('vitral_pomba',x1-PAREDE,3.6,z,2.2,2.6,-Math.PI/2)}
+  bl(L,'pedra',cx-3.4,0,z0+.3,6.8,.3,3);bl(L,'marmore',cx-1.2,.3,z0+1.9,2.4,.9,.7);bl(L,'branca',cx-1.3,1.2,z0+1.85,2.6,.08,.8,false);gente('p_padre',cx,z0+1.4,.3);
+  for(const x of[cx-2.6,cx+2.4]){bl(L,'metal',x,.3,z0+.9,.15,1.4,.15,false);bl(L,'luz',x-.03,1.7,z0+.87,.2,.3,.2,false)}
+  gente('f_coroinha',cx-1.9,z0+2,.3);gente('f_coroinha',cx+1.9,z0+2,.3);for(let k=0;k<3;k++)gente('f_coral',x0+1.2+k*.9,z0+1.2+k%2*.5);
+  for(let z=z0+4.4,n=0;z<z1-2.4;z+=1.7,n++)for(const[a,b]of[[x0+1.2,meioE],[meioD,x1-1.2]]){bl(L,'madeira',a,.38,z,b-a,.12,.45);bl(L,'madeira',a,.5,z+.4,b-a,.55,.08,false);
+   for(let x=a+.6,k=0;x<b-.3;x+=1.5,k++)if((n+k)%3!==2)gente(proximo('fs',FIEIS_S),x,z-.12,0,1.4)}
+  for(let z=z0+5,n=0;z<z1-2;z+=3.2,n++){gente(proximo('f',FIEIS),x0+.6,z);gente(proximo('f',FIEIS),x1-.6,z+1.4)}
+  gente(proximo('f',FIEIS),cx-2.4,z1-1.2);gente(proximo('f',FIEIS),cx+2.4,z1-1.2);
+  bl(L,'bandeira',cx-.8,0,z0+3.4,1.6,.03,D-3.6,false)}
  else if(tipo==='biblioteca'){estante(L,x0+.2,z0+.1,W-.4,.45,2.4);for(const x of[x0,x1-.45])estante(L,x,z0+1,.45,Math.max(1.2,D-2.6),2);atend('bibliotecario',z0+1);
   for(let z=z0+3.2;z<z1-1.8;z+=2.4)for(const x of[x0+1.6,x1-3]){mesaI(L,x,z,1.4,.8);gente('p_aluna',x+.7,z-.4)}gente('p_prof',cx+1.7,z1-2)}
  else if(tipo==='museu'){quadro('cidade0',3,1.7);tela('vitral',x0+PAREDE,2,cz_(z0,z1),1.6,1.9,Math.PI/2);tela('portal',x1-PAREDE,2,cz_(z0,z1),2.4,1.7,-Math.PI/2);
@@ -113,7 +126,7 @@ function sala(tipo,L,x0,z0,x1,z1){const W=x1-x0,D=z1-z0,cx=(x0+x1)/2,meioE=cx-1.
   sofaI(L,cx-4.6,cz_(z0,z1),2.6,'bandeira');sofaI(L,cx+2,cz_(z0,z1),2.6);vaso(L,cx-1.9,z0+.4);vaso(L,cx+1.4,z0+.4);
   gente('p_cliente',cx-2,z0+2.6);gente('p_cesta',cx+2.4,z0+3);gente('p_cliente',x1-3,z1-2);gente('p_balao',cx-2.4,z1-2.2);gente('p_sentada',cx+3.2,cz_(z0,z1)+1)}
  else if(tipo==='cinema'){tela('cidade0',cx,2.5,z0+PAREDE,Math.min(W-2,9),Math.min(W-2,9)*.45);balcao(L,x1-2.6,z1-1.4,2.2,'bandeira');gente('p_atend',x1-1.5,z1-2);
-  for(let z=z0+3.6;z<z1-2.4;z+=1.6){for(let x=meioE-.6,n=0;x>x0+.6;x-=1.2,n++)n%3===1?gente(Math.round(z)%2?'p_sentada':'p_gesso',x,z):cadeiraI(L,x,z);for(let x=meioD,n=0;x<x1-.9;x+=1.2,n++)n%3===0?gente(Math.round(z)%2?'p_gesso':'p_sentada',x+.3,z):cadeiraI(L,x,z)}}
+  for(let z=z0+3.6;z<z1-2.4;z+=1.6){for(let x=meioE-.6,n=0;x>x0+.6;x-=1.2,n++)if((n+Math.round(z))%4!==1)gente('p_sentada',x,z);for(let x=meioD,n=0;x<x1-.9;x+=1.2,n++)if((n+Math.round(z))%4!==2)gente('p_sentada',x+.3,z)}}
  else if(tipo==='arara'){tela('arara',cx,1.6,z0+PAREDE,W-.3,1.9);gente('p_atend',cx-.8,z0+.8);balcao(L,x0+.1,z0+1.3,Math.min(1.8,W*.45));gente('p_cliente',cx+.9,z0+2.6)}
  else if(tipo==='doces'){tela('prateleira',cx,1.6,z0+PAREDE,W-.3,1.9);gente('p_recep',cx-.8,z0+.8);balcao(L,x0+.1,z0+1.3,Math.min(1.8,W*.45));gente('p_cesta',cx+.9,z0+2.6)}
  else if(tipo==='casa'){sofaI(L,x0+.1,z0+.1,Math.min(2,W*.5),'bandeira');mesaI(L,x1-1.3,z0+.2,1.1,.8);cadeiraI(L,x1-1,z0+1.2,'madeira');gente(Math.random()<.5?'p_sentada':'p_balao',x0+.9,z0+1.5);vaso(L,x0+.1,z1-.6)}
@@ -123,6 +136,6 @@ function sala(tipo,L,x0,z0,x1,z1){const W=x1-x0,D=z1-z0,cx=(x0+x1)/2,meioE=cx-1.
  else if(tipo==='ginasio'){bl(L,'ocre',x0+.5,0,z0+.5,W-1,.06,D-1,false);bl(L,'branca',cx-.07,.07,z0+.5,.14,.01,D-1,false);
   for(let k=0;k<3;k++)for(const[a,b]of[[x0+.3,meioE-.8],[meioD+.8,x1-.3]])bl(L,k%2?'azul':'branca',a,0,z0+.2+(2-k)*.6,b-a,.4*(k+1),.6);
   for(const[a,b]of[[.25,.45],[.75,.5],[.3,.72],[.68,.7]])gente('p_jogador',x0+W*a,z0+D*b);gente('p_aluna',x1-1,z1-1.4);gente('p_cliente',x0+1,z1-1.6)}
- else if(tipo==='aeroporto'){atend('p_atend',z0+1);for(const x of[x0+1,x1-4]){gente('p_recep',x+1.5,z0+1);balcao(L,x+.2,z0+1.5,2.6,'metal')}fileiras(1.6,2,3.4,1.2,(x,z,n)=>n%3?gente(n%2?'p_sentada':'p_gesso',x,z):cadeiraI(L,x,z,'azul'));gente('p_cliente',cx+2,z0+2.8);gente('p_cesta',cx-2,z1-2)}
+ else if(tipo==='aeroporto'){atend('p_atend',z0+1);for(const x of[x0+1,x1-4]){gente('p_recep',x+1.5,z0+1);balcao(L,x+.2,z0+1.5,2.6,'metal')}fileiras(1.6,2,3.4,1.2,(x,z,n)=>{if(n%3)gente('p_sentada',x,z)});gente('p_cliente',cx+2,z0+2.4);gente('p_cesta',cx-2,z1-2)}
 }
 function cz_(a,b){return(a+b)/2}
