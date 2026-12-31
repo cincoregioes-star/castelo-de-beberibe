@@ -126,7 +126,7 @@ td.larga{min-width:240px}tr.clic{cursor:pointer}tr.clic:hover{background:#fff3d6
 <div id="clarao"></div>
 <div id="mira"></div>
 <div id="hud">
-<div class="caixa quem"><img id="face" alt=""><div><b id="qn"></b><br><span id="placar"></span></div></div>
+<div class="caixa quem"><img id="face" alt=""><div><b id="qn"></b><br><span id="placar"></span><small id="contobras" style="display:block;color:#ffd35a;font-weight:700"></small></div></div>
 <div class="caixa obra"><b id="fn"></b><div class="barra"><i id="prog"></i></div></div>
 <div><button class="bt2" id="som" aria-label="Volume">🔉 Volume</button> <button class="bt2" id="selos" onclick="album()">Selos</button> <button class="bt2" id="raio">Raio-X da rua</button> <button class="bt2" id="voar">Voar</button> <button class="bt2" id="coche" style="display:none">Carruagem</button> <button class="bt2" id="passeio" style="display:none">Passeio</button> <button class="bt2" onclick="sair()">Início</button></div>
 </div>
@@ -651,7 +651,9 @@ function clicar(px,py){if(!ativo||ocupado)return;m2.set(px/innerWidth*2-1,-(py/i
 /* ===================== JOGO ===================== */
 let aberto=0,ocupado=false,travado=false,orbita=null,tAviso;
 function aviso(t){$('aviso').textContent=t;$('aviso').style.display=t?'':'none';clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').style.display='none',6000)}
-function topo(){$('qn').textContent=`${S.nome} · ${S.ano}º ano`;$('placar').textContent=`Acertos: ${S.ok.P+S.ok.M} · Erros: ${S.err.P+S.err.M}`;
+/* construções: as 12 fases têm 5 cada; depois vêm as da reconstrução livre */
+function contador(){if(!S)return;const livres=S.f>=NF?LIVRE.filter(pronta_).length:0,feitas=(S.f>=NF?NP:S.f*5+S.feitos.length)+livres,falta=NP+CATALOGO.length-feitas,txt=`🏗 Construções: ${feitas} feitas · ${falta===1?'falta':'faltam'} ${falta}`;if($('contobras').textContent!==txt)$('contobras').textContent=txt}
+function topo(){contador();$('qn').textContent=`${S.nome} · ${S.ano}º ano`;$('placar').textContent=`Acertos: ${S.ok.P+S.ok.M} · Erros: ${S.err.P+S.err.M}`;
  const f=Math.min(S.f,NF-1);$('fn').textContent=S.f>=NF?'Cidade reconstruída!':`Fase ${f+1} de ${NF}: ${FASES[f].n} (${S.feitos.length}/5)`;$('prog').style.width=((S.f*5+S.feitos.length)/NP*100)+'%'}
 function cubos(){CUBOS.forEach((c,i)=>c.visible=S.f<NF&&Math.floor(i/5)===S.f&&!S.feitos.includes(i%5))}
 function novo(){const d={nome:$('nome').value.trim()||'Construtor',turma:$('turma').value.trim().toUpperCase(),ano:sel.ano};
@@ -807,5 +809,5 @@ revelar(document.querySelector('#t0 h1'));
 <script src="moradores.js?v=ac249886"></script>
 <script src="interiores.js?v=89006899"></script>
 <script src="cidade.js?v=db936bee"></script>
-<script src="livre.js?v=b979bd21"></script>
+<script src="livre.js?v=4b6eda3a"></script>
 <script src="palacio.js?v=3243e8d5"></script><script src="transito.js?v=40a425fd"></script></body></html>

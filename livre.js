@@ -144,6 +144,7 @@ function livreQuadro(t,dt){
  /* terminada uma obra, o jogo abre a próxima */
  if(livreOn()&&ativo&&S.avisoLivre&&!atual()&&!completa()&&OBRAS.every(o=>o.fim)&&!orbita&&!BOLEIA&&!VOO&&!$('veu').classList.contains('on')){if(!PROX)PROX=t+2.5;else if(t>PROX){PROX=0;proxima()}}else PROX=0;
  const emObra=atual();
+ if(S)contador();
  if(livreOn()){const txt=emObra?(emObra.o.n?`Em obra: ${item(emObra.o.t)[1]} (${emObra.o.n}/${partes(emObra.o)})`:'Obra surpresa: responda no bloco ?'):`${completa()?'Cidade completa':'Reconstrução livre'} · ${LIVRE.length} ${LIVRE.length===1?'construção':'construções'}`;if($('fn').textContent!==txt){$('fn').textContent=txt;$('prog').style.width=(emObra?emObra.o.n/partes(emObra.o)*100:100)+'%'}}
  for(const ob of OBRAS){const feitas=ob.o.n===undefined?99:ob.o.n,ok=pronta_(ob.o);
   if(ob.anim){girar(ob,t);if(!ob.anim.length){ob.anim=null;ob.fim=true;moverCubo(ob);if(ok)Som.toca('fase',.8)}}
