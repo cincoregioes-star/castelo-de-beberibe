@@ -7,11 +7,21 @@ Object.assign(LARG,{n_empresario:210,n_gestante:172,n_ciclista:182,n_feirante:24
 /* grupos de pessoas: cada vez que um papel genérico aparece, entra a próxima da fila */
 const EMPE=['p_cliente','n_empresario','n_gestante','n_ciclista','n_feirante','n_avo','n_viajante','n_mochila','n_agricultor','n_rendeira','n_pescador','n_jovem','p_cesta','n_sanfona','n_picole','n_gari','n_transito','n_cobradora'],
  SENTA=['p_sentada','s_jornal','s_fiel1','s_mae','s_fiel2','s_celular','s_fiel3','s_picole','s_fiel4'],CRIANCA=['p_balao','n_menino','n_ruiva','n_skate'],FIEIS=['f_senhora','n_avo','f_homem','n_rendeira','f_coral','n_agricultor','n_gestante','f_coroinha','n_pescador','n_feirante','n_jovem','n_empresario'],ATEND=['p_atend','n_jovem','p_recep','n_empresario','f_senhora','n_cobradora','f_homem','n_gestante'],FIEIS_S=['s_fiel1','s_fiel2','s_fiel3','s_fiel4','s_mae','p_sentada'];
+/* jogadores, alunos, guardas, professores e equipe de saúde */
+Object.assign(LARG,{j1:261,j2:233,j3:261,j4:235,j5:235,j6:248,j7:233,j8:231,a1:345,a2:317,a3:268,a4:338,a5:368,a6:336,a7:276,a8:375,g1:246,g2:226,g3:264,g4:238,g5:248,g6:255,g7:291,g8:276,t_prof1:201,t_profa1:189,t_enf1:210,t_med1:188,t_prof2:203,t_profa2:197,t_enf2:213,t_med2:194});
+const ESC={a1:1.0,a2:1.03,a3:1.22,a4:1.02,a5:1.01,a6:0.99,a7:1.21,a8:1.0,g1:1.1,g2:0.96,g3:0.99,g4:1.01,g5:1.12,g6:0.99,g7:1.02,g8:1.03};
+const JOG=['j1','j2','j3','j4','p_jogador','j5','j6','j7','j8'],ALU=['a1','a2','a3','a4','a5','a6','a7','a8'],GUA=['g1','g2','g3','g4','guarda','g5','g6','g7','g8'],
+ PROF=['p_prof','t_prof1','t_profa1','t_prof2','t_profa2'],ENF=['p_enf','t_enf1','t_enf2'],MED=['medica','t_med1','t_med2'];
+const PAPEL={p_jogador:['j',JOG],p_aluno:['al',ALU],p_aluna:['al',ALU],guarda:['g',GUA],p_prof:['pr',PROF],p_enf:['en',ENF],medica:['me',MED]};
+const ALTP={j1:1.35,j2:1.35,j3:1.35,j4:1.35,j5:1.35,j6:1.35,j7:1.35,j8:1.35,a1:1.4,a2:1.4,a3:1.4,a4:1.4,a5:1.4,a6:1.4,a7:1.4,a8:1.4,g1:1.85,g2:1.85,g3:1.85,g4:1.85,g5:1.85,g6:1.85,g7:1.85,g8:1.85,t_prof1:1.75,t_profa1:1.75,t_enf1:1.75,t_med1:1.75,t_prof2:1.75,t_profa2:1.75,t_enf2:1.75,t_med2:1.75,n_menino:1.35,n_ruiva:1.3,n_skate:1.6,f_coroinha:1.45,s_jornal:1.4,s_mae:1.4,s_celular:1.4,s_picole:1.2,s_fiel1:1.4,s_fiel2:1.4,s_fiel3:1.4,s_fiel4:1.4,p_aluno:1.35,p_aluna:1.45,p_prof:1.75,p_gesso:1.45,p_maca:1.45,p_enf:1.72,p_recep:1.8,p_atend:1.72,p_cliente:1.75,p_cesta:1.78,p_sentada:1.45,p_garcom:1.78,p_juiz:1.78,p_padre:1.78,p_jogador:1.75,p_balao:1.55};
+/* adultos sentados em bancos */
+Object.assign(LARG,{b1:252,b2:187,b3:261,b4:220,b5:249,b6:197,b7:257,b8:223});
+Object.assign(ALTP,{b1:1.45,b2:1.45,b3:1.45,b4:1.45,b5:1.45,b6:1.45,b7:1.45,b8:1.45});
+SENTA.push('b1','b2','b3','b4','b5','b6','b7','b8');FIEIS_S.push('b1','s_jornal','b2','b3','s_celular','b4','b5','b6','b7','b8');
 const GIRA={};
 const proximo=(nome,l)=>l[(GIRA[nome]=((GIRA[nome]??-1)+1))%l.length];
-function variar(img){if(img==='p_cliente'||img==='p_cesta')return proximo('e',EMPE);if(img==='p_sentada'||(img==='p_gesso'&&INT.tipo!=='hospital'))return proximo('s',SENTA);if(img==='p_atend'||img==='p_recep')return proximo('a',ATEND);if(img==='p_balao')return proximo('c',CRIANCA);return img}
-const ALTP={n_menino:1.35,n_ruiva:1.3,n_skate:1.6,f_coroinha:1.45,s_jornal:1.4,s_mae:1.4,s_celular:1.4,s_picole:1.2,s_fiel1:1.4,s_fiel2:1.4,s_fiel3:1.4,s_fiel4:1.4,p_aluno:1.35,p_aluna:1.45,p_prof:1.75,p_gesso:1.45,p_maca:1.45,p_enf:1.72,p_recep:1.8,p_atend:1.72,p_cliente:1.75,p_cesta:1.78,p_sentada:1.45,p_garcom:1.78,p_juiz:1.78,p_padre:1.78,p_jogador:1.75,p_balao:1.55};
-function gente(img,x,z,y=0,h){img=variar(img);INT.gente.push({img,x,y,z,h:h||ALTP[img]||1.75,q:INT.q})}
+function variar(img){if(PAPEL[img]&&!(img==='guarda'&&INT.tipo==='delegacia'))return proximo(...PAPEL[img]);if(img==='guarda')return proximo('pol',['n_transito','guarda']);if(img==='p_cliente'||img==='p_cesta')return proximo('e',EMPE);if(img==='p_sentada'||(img==='p_gesso'&&INT.tipo!=='hospital'))return proximo('s',SENTA);if(img==='p_atend'||img==='p_recep')return proximo('a',ATEND);if(img==='p_balao')return proximo('c',CRIANCA);return img}
+function gente(img,x,z,y=0,h){img=variar(img);INT.gente.push({img,x,y,z,h:(h||ALTP[img]||1.75)*(ESC[img]||1),q:INT.q})}
 function porta(x,z,w=2,h=2.6,ry=0,y=0){INT.portas.push({x,y,z,w,h,ry,q:INT.q})}
 function tela(img,x,y,z,w,h,ry=0){INT.telas.push({img,x,y,z,w,h,ry,q:INT.q})}
 
